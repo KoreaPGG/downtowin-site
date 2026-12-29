@@ -328,6 +328,24 @@ if (projectGallery instanceof HTMLElement) {
     alt: `창원FC ${label} 이미지 ${index + 1}`,
     label,
   })));
+  const gijangImages = [
+    ["매치 포스터", [
+      "매치포스터 기장토리.png", "매치포스터 김창수.png", "매치포스터 박세웅.png", "매치포스터 박진배.png",
+      "매치포스터 어웨이.png", "매치포스터_어웨이.png", "매치포스터_어웨이-1.png", "매치포스터_어웨이-2.png",
+      "매치포스터_어웨이-3.png", "매치포스터_어웨이-4.png", "매치포스터_홈.png",
+    ]],
+    ["라인업", ["starting.png"]],
+    ["득점", ["골_강영웅.jpg", "골_공호원.jpg", "골_김경구.png", "골_이주성.png"]],
+    ["하프타임", ["하프타임_홈.png"]],
+    ["생일", ["생일자_김준수.png", "생일자_윤주훈.png", "생일자_이주성.png"]],
+  ].flatMap(([label, files]) => files.map((file, index) => ({
+    src: `assets/기장군민/${file.replace(/\.(png|jpg)$/, ".webp")}`,
+    alt: `기장군민축구단 ${label} 이미지 ${index + 1}`,
+    label,
+  })));
+  const projectImages = { changwon: changwonImages, gijang: gijangImages };
+  let galleryImages = changwonImages;
+  let galleryProject = "changwon";
   let galleryIndex = 0;
   let galleryPending = 0;
   let galleryMotion = null;
@@ -393,16 +411,16 @@ if (projectGallery instanceof HTMLElement) {
     }
 
     galleryIndex = index;
-    const image = changwonImages[galleryIndex];
+    const image = galleryImages[galleryIndex];
     galleryImage.hidden = false;
     galleryError.hidden = true;
     galleryImage.alt = image.alt;
     galleryImage.src = image.src;
     const duration = direction && !prefersReducedMotion.matches ? 460 : 0;
     if (updateBackdrop) showGalleryBackdrop(image.src, duration);
-    galleryPreviousImage.src = changwonImages[(galleryIndex - 1 + changwonImages.length) % changwonImages.length].src;
-    galleryNextImage.src = changwonImages[(galleryIndex + 1) % changwonImages.length].src;
-    galleryStatus.textContent = `${image.label} · ${galleryIndex + 1} / ${changwonImages.length}`;
+    galleryPreviousImage.src = galleryImages[(galleryIndex - 1 + galleryImages.length) % galleryImages.length].src;
+    galleryNextImage.src = galleryImages[(galleryIndex + 1) % galleryImages.length].src;
+    galleryStatus.textContent = `${image.label} · ${galleryIndex + 1} / ${galleryImages.length}`;
     if (duration) {
       const options = { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
       const animateCard = (card, from, to, startOpacity, endOpacity) => card.animate(
@@ -424,7 +442,7 @@ if (projectGallery instanceof HTMLElement) {
     while (!galleryMotion && galleryPending !== 0) {
       const direction = Math.sign(galleryPending);
       galleryPending -= direction;
-      showGalleryImage((galleryIndex + direction + changwonImages.length) % changwonImages.length, direction);
+      showGalleryImage((galleryIndex + direction + galleryImages.length) % galleryImages.length, direction);
     }
   };
 
@@ -441,7 +459,7 @@ if (projectGallery instanceof HTMLElement) {
     layer.setAttribute("aria-hidden", "true");
 
     for (let order = -1; order <= count + 1; order += 1) {
-      const index = (galleryIndex + direction * order + changwonImages.length) % changwonImages.length;
+      const index = (galleryIndex + direction * order + galleryImages.length) % galleryImages.length;
       const card = document.createElement("div");
       const img = preloads.get(index) || document.createElement("img");
       card.className = "project-gallery-card";
@@ -449,7 +467,7 @@ if (projectGallery instanceof HTMLElement) {
       img.draggable = false;
       img.decoding = "async";
       img.onerror = () => console.error("프로젝트 이미지를 불러올 수 없습니다:", img.src);
-      if (!preloads.has(index)) img.src = changwonImages[index].src;
+      if (!preloads.has(index)) img.src = galleryImages[index].src;
       card.append(img);
       layer.append(card);
 
@@ -475,8 +493,8 @@ if (projectGallery instanceof HTMLElement) {
 
     galleryStage.append(layer);
     galleryStage.classList.add("is-coasting");
-    const target = (galleryIndex + direction * count + changwonImages.length) % changwonImages.length;
-    showGalleryBackdrop(changwonImages[target].src, duration);
+    const target = (galleryIndex + direction * count + galleryImages.length) % galleryImages.length;
+    showGalleryBackdrop(galleryImages[target].src, duration);
     galleryMotion = layer.animate([{ opacity: 1 }, { opacity: 1 }], options);
     galleryMotion.onfinish = () => {
       galleryMotion = null;
@@ -501,7 +519,7 @@ if (projectGallery instanceof HTMLElement) {
         return;
       }
       galleryPending = direction * (count - 1);
-      showGalleryImage((galleryIndex + direction + changwonImages.length) % changwonImages.length, direction, drag);
+      showGalleryImage((galleryIndex + direction + galleryImages.length) % galleryImages.length, direction, drag);
       if (!galleryMotion) advanceGallery();
       return;
     }
@@ -577,12 +595,12 @@ if (projectGallery instanceof HTMLElement) {
     if (Math.abs(dx) >= 30) {
       const direction = dx < 0 ? 1 : -1;
       for (let order = 2; order <= 5; order += 1) {
-        const index = (galleryIndex + direction * order + changwonImages.length) % changwonImages.length;
+        const index = (galleryIndex + direction * order + galleryImages.length) % galleryImages.length;
         if (galleryPointer.preloads.has(index)) continue;
         const img = new Image();
         img.decoding = "async";
         img.onerror = () => console.error("프로젝트 이미지를 불러올 수 없습니다:", img.src);
-        img.src = changwonImages[index].src;
+        img.src = galleryImages[index].src;
         galleryPointer.preloads.set(index, img);
       }
     }
@@ -632,6 +650,28 @@ if (projectGallery instanceof HTMLElement) {
       event.preventDefault();
       moveGallery(event.key === "ArrowLeft" ? -1 : 1);
     }
+  });
+  projectGallery.addEventListener("projectchange", (event) => {
+    const project = event.detail;
+    if (!Object.hasOwn(projectImages, project) || project === galleryProject) return;
+    if (galleryStage instanceof HTMLElement) {
+      if (galleryPointer && galleryStage.hasPointerCapture(galleryPointer.id)) {
+        galleryStage.releasePointerCapture(galleryPointer.id);
+      }
+      galleryStage.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+      galleryStage.querySelector(".project-gallery-coast")?.remove();
+      galleryStage.classList.remove("is-coasting", "is-dragging");
+      galleryStage.style.removeProperty("--gallery-drag");
+    }
+    galleryPointer = null;
+    galleryDragged = false;
+    galleryMotion = null;
+    galleryPending = 0;
+    galleryProject = project;
+    galleryImages = projectImages[project];
+    const projectName = project === "gijang" ? "기장군민축구단" : "창원FC";
+    projectGallery.setAttribute("aria-label", `${projectName} 이미지 슬라이드. 좌우로 밀거나 양옆 이미지를 선택해 이동할 수 있습니다.`);
+    showGalleryImage(0);
   });
   showGalleryImage(0);
 }
@@ -685,9 +725,12 @@ document.querySelectorAll(".project-dialog").forEach((projectSection) => {
         projectSelector.classList.add("is-pressing");
       });
       button.addEventListener("click", () => {
-        const hasGallery = button.dataset.project === "changwon";
+        const hasGallery = button.dataset.project === "changwon" || button.dataset.project === "gijang";
         const hasVideo = button.dataset.project === "ovle";
-        if (sectionGallery instanceof HTMLElement) sectionGallery.hidden = !hasGallery;
+        if (sectionGallery instanceof HTMLElement) {
+          sectionGallery.hidden = !hasGallery;
+          if (hasGallery) sectionGallery.dispatchEvent(new CustomEvent("projectchange", { detail: button.dataset.project }));
+        }
         if (projectOvle instanceof HTMLElement) projectOvle.hidden = !hasVideo;
         projectPlaceholder.hidden = hasGallery || hasVideo;
         projectPlaceholderTitle.textContent = hasGallery || hasVideo ? "" : button.dataset.projectName;

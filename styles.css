@@ -3720,6 +3720,8 @@ main > section,
   }
 
   .project-gallery-card {
+    width: auto;
+    height: min(82.5vw, 100%);
     box-shadow: none;
   }
 
