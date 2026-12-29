@@ -634,20 +634,22 @@ if (projectGallery instanceof HTMLElement) {
     }
   });
   showGalleryImage(0);
+}
 
-  const projectSection = projectGallery.closest(".project-dialog");
+document.querySelectorAll(".project-dialog").forEach((projectSection) => {
   const projectSelector = projectSection?.querySelector(".project-selector");
   const projectLensSurface = projectSelector?.querySelector(".project-selector-lens-surface");
+  const sectionGallery = projectSection?.querySelector(".project-gallery");
   const projectOvle = projectSection?.querySelector(".project-ovle");
   const ovleVideo = projectOvle?.querySelector("iframe");
   const projectPlaceholder = projectSection?.querySelector(".project-placeholder");
   const projectPlaceholderTitle = projectPlaceholder?.querySelector(".project-placeholder-title");
   if (projectSection instanceof HTMLElement && projectSelector instanceof HTMLElement
-    && projectOvle instanceof HTMLElement && ovleVideo instanceof HTMLIFrameElement
     && projectPlaceholder instanceof HTMLElement
     && projectPlaceholderTitle instanceof HTMLElement && projectLensSurface instanceof HTMLElement) {
     const projectButtons = [...projectSelector.querySelectorAll("button[data-project]")];
     const updateOvleVideo = () => {
+      if (!(projectOvle instanceof HTMLElement) || !(ovleVideo instanceof HTMLIFrameElement)) return;
       const bounds = projectSection.getBoundingClientRect();
       const visible = !projectOvle.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight;
       if (visible && !ovleVideo.hasAttribute("src")) {
@@ -685,8 +687,8 @@ if (projectGallery instanceof HTMLElement) {
       button.addEventListener("click", () => {
         const hasGallery = button.dataset.project === "changwon";
         const hasVideo = button.dataset.project === "ovle";
-        projectGallery.hidden = !hasGallery;
-        projectOvle.hidden = !hasVideo;
+        if (sectionGallery instanceof HTMLElement) sectionGallery.hidden = !hasGallery;
+        if (projectOvle instanceof HTMLElement) projectOvle.hidden = !hasVideo;
         projectPlaceholder.hidden = hasGallery || hasVideo;
         projectPlaceholderTitle.textContent = hasGallery || hasVideo ? "" : button.dataset.projectName;
         updateOvleVideo();
@@ -706,7 +708,7 @@ if (projectGallery instanceof HTMLElement) {
       });
     });
   }
-}
+});
 
 if (siteHeader instanceof HTMLElement) {
   const darkSections = [...document.querySelectorAll(".project-dialog, .contact-section")];
@@ -744,7 +746,7 @@ if (scrollStories.length) {
     const lastStoryBounds = scrollStories.at(-1).card.getBoundingClientRect();
     const firstStoryStart = window.scrollY + firstStoryBounds.top;
     const lastStoryEnd = window.scrollY + lastStoryBounds.bottom;
-    const lastServiceCard = document.querySelector(".service-card:last-child");
+    const lastServiceCard = document.querySelector(".service-card:last-of-type");
     const snapTransitionStart = lastServiceCard instanceof HTMLElement
       ? window.scrollY
         + lastServiceCard.getBoundingClientRect().top
