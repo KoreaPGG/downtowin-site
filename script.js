@@ -638,11 +638,31 @@ if (projectGallery instanceof HTMLElement) {
   const projectSection = projectGallery.closest(".project-dialog");
   const projectSelector = projectSection?.querySelector(".project-selector");
   const projectLensSurface = projectSelector?.querySelector(".project-selector-lens-surface");
+  const projectOvle = projectSection?.querySelector(".project-ovle");
+  const ovleVideo = projectOvle?.querySelector("iframe");
   const projectPlaceholder = projectSection?.querySelector(".project-placeholder");
   const projectPlaceholderTitle = projectPlaceholder?.querySelector(".project-placeholder-title");
-  if (projectSelector instanceof HTMLElement && projectPlaceholder instanceof HTMLElement
+  if (projectSection instanceof HTMLElement && projectSelector instanceof HTMLElement
+    && projectOvle instanceof HTMLElement && ovleVideo instanceof HTMLIFrameElement
+    && projectPlaceholder instanceof HTMLElement
     && projectPlaceholderTitle instanceof HTMLElement && projectLensSurface instanceof HTMLElement) {
     const projectButtons = [...projectSelector.querySelectorAll("button[data-project]")];
+    const updateOvleVideo = () => {
+      const bounds = projectSection.getBoundingClientRect();
+      const visible = !projectOvle.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight;
+      if (visible && !ovleVideo.hasAttribute("src")) {
+        const src = ovleVideo.dataset.src;
+        if (!src) {
+          console.error("Ovle 영상 주소를 찾을 수 없습니다.");
+          return;
+        }
+        ovleVideo.src = src;
+      } else if (!visible && ovleVideo.hasAttribute("src")) {
+        ovleVideo.removeAttribute("src");
+      }
+    };
+    window.addEventListener("scroll", updateOvleVideo, { passive: true });
+    window.addEventListener("resize", updateOvleVideo, { passive: true });
     let lensMotion = null;
     let pressedPointer = null;
     const resetLensPress = (event) => {
@@ -664,9 +684,12 @@ if (projectGallery instanceof HTMLElement) {
       });
       button.addEventListener("click", () => {
         const hasGallery = button.dataset.project === "changwon";
+        const hasVideo = button.dataset.project === "ovle";
         projectGallery.hidden = !hasGallery;
-        projectPlaceholder.hidden = hasGallery;
-        projectPlaceholderTitle.textContent = hasGallery ? "" : button.dataset.projectName;
+        projectOvle.hidden = !hasVideo;
+        projectPlaceholder.hidden = hasGallery || hasVideo;
+        projectPlaceholderTitle.textContent = hasGallery || hasVideo ? "" : button.dataset.projectName;
+        updateOvleVideo();
         projectButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
         projectSelector.style.setProperty("--active-project", String(index));
         if (lensMotion) lensMotion.cancel();
