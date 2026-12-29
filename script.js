@@ -337,15 +337,15 @@ if (flowingMenu instanceof HTMLOListElement) {
   const galleryError = projectGallery?.querySelector(".project-gallery-error");
   const galleryStatus = projectGallery?.querySelector(".project-gallery-status");
   const changwonImages = [
-    ["08.22", "0822", ["image 18.png", "image 19.png", "image 23.png"]],
-    ["09.05", "0905", ["뉴 라인업3-1 2.png"]],
-    ["09.13", "0913", ["image 18.png"]],
-    ["09.20", "0920", ["image 18.png", "image 19.png", "뉴 라인업3 1.png", "뉴 라인업3-1 1.png"]],
-    ["10.03", "1003", ["image 18.png", "image 21.png", "image 22.png"]],
-    ["11.07", "1107", ["image 18.png", "image 19.png", "image 20.png", "image 21.png"]],
-    ["득점", "득점", ["골.png", "골-1.png", "골-2.png", "골-3.png"]],
-    ["생일", "생일", ["뉴 라인업3.png", "뉴 라인업3-1.png"]],
-    ["이벤트", "이벤트", ["image 6.png", "image 7.png", "image 8.png", "image 9.png", "image 10.png", "image 14.png", "image 15.png", "image 16.png", "image 17.png"]],
+    ["08.22", "0822", ["image 18.webp", "image 19.webp", "image 23.webp"]],
+    ["09.05", "0905", ["뉴 라인업3-1 2.webp"]],
+    ["09.13", "0913", ["image 18.webp"]],
+    ["09.20", "0920", ["image 18.webp", "image 19.webp", "뉴 라인업3 1.webp", "뉴 라인업3-1 1.webp"]],
+    ["10.03", "1003", ["image 18.webp", "image 21.webp", "image 22.webp"]],
+    ["11.07", "1107", ["image 18.webp", "image 19.webp", "image 20.webp", "image 21.webp"]],
+    ["득점", "득점", ["골.webp", "골-1.webp", "골-2.webp", "골-3.webp"]],
+    ["생일", "생일", ["뉴 라인업3.webp", "뉴 라인업3-1.webp"]],
+    ["이벤트", "이벤트", ["image 6.webp", "image 7.webp", "image 8.webp", "image 9.webp", "image 10.webp", "image 14.webp", "image 15.webp", "image 16.webp", "image 17.webp"]],
   ].flatMap(([label, folder, files]) => files.map((file, index) => ({
     src: `assets/창원/${folder}/${file}`,
     alt: `창원FC ${label} 이미지 ${index + 1}`,
