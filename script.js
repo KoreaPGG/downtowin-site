@@ -300,42 +300,19 @@ if (siteHeader && menuToggle instanceof HTMLButtonElement && siteMenu instanceof
   });
 }
 
-const flowingMenu = document.querySelector("[data-flowing-menu]");
-if (flowingMenu instanceof HTMLOListElement) {
-  const flowingItems = [...flowingMenu.querySelectorAll(".flowing-menu-item")];
-  const flowingSpeed = 60;
-  const flowingStretch = 0.6;
-  const flowingMagnet = 0.25;
-  const flowingFollowCursor = 0.4;
-  let hoveredFlowingItem = null;
-  let focusedFlowingItem = null;
-  let previousPointerX = null;
-
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const updateFlowingMenu = () => {
-    const activeItem = focusedFlowingItem ?? hoveredFlowingItem;
-    for (const item of flowingItems) {
-      item.classList.toggle("is-flowing-active", item === activeItem);
-    }
-  };
-
-  const projectDialog = document.querySelector(".project-dialog");
-  const projectDialogArt = projectDialog?.querySelector(".project-dialog-art");
-  const projectDialogCategory = projectDialog?.querySelector(".project-dialog-category");
-  const projectDialogTitle = projectDialog?.querySelector("#project-dialog-title");
-  const projectDialogDescription = projectDialog?.querySelector("#project-dialog-description");
-  const projectGallery = projectDialog?.querySelector(".project-gallery");
-  const galleryStage = projectGallery?.querySelector(".project-gallery-stage");
-  const galleryImage = projectGallery?.querySelector(".project-gallery-current-image");
-  const galleryBackdrop = projectGallery?.querySelector(".project-gallery-backdrop");
-  const galleryIncomingBackdrop = projectGallery?.querySelector(".project-gallery-backdrop-incoming");
-  const galleryPreviousCard = projectGallery?.querySelector(".project-gallery-card-previous");
-  const galleryNextCard = projectGallery?.querySelector(".project-gallery-card-next");
+const projectGallery = document.querySelector(".project-gallery");
+if (projectGallery instanceof HTMLElement) {
+  const galleryStage = projectGallery.querySelector(".project-gallery-stage");
+  const galleryImage = projectGallery.querySelector(".project-gallery-current-image");
+  const galleryBackdrop = projectGallery.querySelector(".project-gallery-backdrop");
+  const galleryIncomingBackdrop = projectGallery.querySelector(".project-gallery-backdrop-incoming");
+  const galleryPreviousCard = projectGallery.querySelector(".project-gallery-card-previous");
+  const galleryNextCard = projectGallery.querySelector(".project-gallery-card-next");
   const galleryPreviousImage = galleryPreviousCard?.querySelector("img");
   const galleryNextImage = galleryNextCard?.querySelector("img");
-  const galleryCurrentCard = projectGallery?.querySelector(".project-gallery-card-current");
-  const galleryError = projectGallery?.querySelector(".project-gallery-error");
-  const galleryStatus = projectGallery?.querySelector(".project-gallery-status");
+  const galleryCurrentCard = projectGallery.querySelector(".project-gallery-card-current");
+  const galleryError = projectGallery.querySelector(".project-gallery-error");
+  const galleryStatus = projectGallery.querySelector(".project-gallery-status");
   const changwonImages = [
     ["08.22", "0822", ["image 18.webp", "image 19.webp", "image 23.webp"]],
     ["09.05", "0905", ["뉴 라인업3-1 2.webp"]],
@@ -351,14 +328,9 @@ if (flowingMenu instanceof HTMLOListElement) {
     alt: `창원FC ${label} 이미지 ${index + 1}`,
     label,
   })));
-  const flowingMenuSection = flowingMenu.closest(".flowing-menu-section");
-  let pausedPreview = null;
-  let detailVideo = null;
-  let selectedProjectButton = null;
   let galleryIndex = 0;
   let galleryPending = 0;
   let galleryMotion = null;
-  let galleryCoast = null;
   let galleryPointer = null;
   let galleryDragged = false;
   let backdropMotion = null;
@@ -501,7 +473,6 @@ if (flowingMenu instanceof HTMLOListElement) {
       card.animate(frames, options);
     }
 
-    galleryCoast = layer;
     galleryStage.append(layer);
     galleryStage.classList.add("is-coasting");
     const target = (galleryIndex + direction * count + changwonImages.length) % changwonImages.length;
@@ -510,7 +481,6 @@ if (flowingMenu instanceof HTMLOListElement) {
     galleryMotion.onfinish = () => {
       galleryMotion = null;
       layer.remove();
-      galleryCoast = null;
       galleryStage.classList.remove("is-coasting");
       showGalleryImage(target, 0, 0, false);
       advanceGallery();
@@ -657,234 +627,77 @@ if (flowingMenu instanceof HTMLOListElement) {
     }
   });
 
-  if (
-    projectDialog instanceof HTMLElement
-    && projectDialogArt instanceof HTMLElement
-    && flowingMenuSection instanceof HTMLElement
-  ) {
-    const returnToProjects = () => {
-      window.scrollTo({
-        top: window.scrollY + flowingMenuSection.getBoundingClientRect().top,
-        behavior: prefersReducedMotion.matches ? "instant" : "smooth",
+  projectGallery.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      moveGallery(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  showGalleryImage(0);
+
+  const projectSection = projectGallery.closest(".project-dialog");
+  const projectSelector = projectSection?.querySelector(".project-selector");
+  const projectLensSurface = projectSelector?.querySelector(".project-selector-lens-surface");
+  const projectPlaceholder = projectSection?.querySelector(".project-placeholder");
+  const projectPlaceholderTitle = projectPlaceholder?.querySelector(".project-placeholder-title");
+  if (projectSelector instanceof HTMLElement && projectPlaceholder instanceof HTMLElement
+    && projectPlaceholderTitle instanceof HTMLElement && projectLensSurface instanceof HTMLElement) {
+    const projectButtons = [...projectSelector.querySelectorAll("button[data-project]")];
+    let lensMotion = null;
+    let pressedPointer = null;
+    const resetLensPress = (event) => {
+      if (event.pointerId !== pressedPointer) return;
+      pressedPointer = null;
+      projectSelector.classList.remove("is-pressing");
+      const selectedIndex = projectButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
+      projectSelector.style.setProperty("--active-project", String(selectedIndex));
+    };
+    window.addEventListener("pointerup", resetLensPress);
+    window.addEventListener("pointercancel", resetLensPress);
+    projectButtons.forEach((button, index) => {
+      button.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+        pressedPointer = event.pointerId;
+        if (lensMotion) lensMotion.cancel();
+        projectSelector.style.setProperty("--active-project", String(index));
+        projectSelector.classList.add("is-pressing");
       });
-      selectedProjectButton?.focus({ preventScroll: true });
-    };
-
-    projectDialog.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        returnToProjects();
-      } else if (projectGallery instanceof HTMLElement && !projectGallery.hidden && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-        event.preventDefault();
-        moveGallery(event.key === "ArrowLeft" ? -1 : 1);
-      }
-    });
-    const updateProjectScroll = () => {
-      if (projectDialog.hidden) {
-        return;
-      }
-      const bounds = projectDialog.getBoundingClientRect();
-      const menuBounds = flowingMenuSection.getBoundingClientRect();
-      const detailVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
-      document.documentElement.classList.toggle(
-        "project-detail-scrolling",
-        bounds.top < window.innerHeight && menuBounds.bottom > 0,
-      );
-      if (detailVideo && pausedPreview) {
-        if (detailVisible && !detailVideo.frame.hasAttribute("src")) {
-          pausedPreview.frame.removeAttribute("src");
-          detailVideo.frame.setAttribute("src", detailVideo.src);
-        } else if (!detailVisible && detailVideo.frame.hasAttribute("src")) {
-          detailVideo.frame.removeAttribute("src");
-          pausedPreview.frame.setAttribute("src", pausedPreview.src);
+      button.addEventListener("click", () => {
+        const hasGallery = button.dataset.project === "changwon";
+        projectGallery.hidden = !hasGallery;
+        projectPlaceholder.hidden = hasGallery;
+        projectPlaceholderTitle.textContent = hasGallery ? "" : button.dataset.projectName;
+        projectButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        projectSelector.style.setProperty("--active-project", String(index));
+        if (lensMotion) lensMotion.cancel();
+        if (!prefersReducedMotion.matches) {
+          lensMotion = projectLensSurface.animate(
+            [
+              { transform: getComputedStyle(projectLensSurface).transform, easing: "ease-out" },
+              { transform: "scale(1.12, 1.16)", offset: 0.18, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+              { transform: "scale(1)" },
+            ],
+            { duration: 480 },
+          );
         }
-      }
-    };
-    window.addEventListener("scroll", updateProjectScroll, { passive: true });
-    window.addEventListener("resize", updateProjectScroll, { passive: true });
+      });
+    });
   }
+}
 
-  const updateMarqueeDuration = () => {
-    for (const item of flowingItems) {
-      const track = item.querySelector(".flowing-menu-track");
-      const group = track?.firstElementChild;
-      if (track instanceof HTMLElement && group instanceof HTMLElement) {
-        track.style.setProperty("--flowing-duration", `${group.getBoundingClientRect().width / flowingSpeed}s`);
-      }
-    }
+if (siteHeader instanceof HTMLElement) {
+  const darkSections = [...document.querySelectorAll(".project-dialog, .contact-section")];
+  const updateHeaderContrast = () => {
+    const headerCenter = siteHeader.getBoundingClientRect().height / 2;
+    const overDarkSection = darkSections.some((section) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= headerCenter && bounds.bottom > headerCenter;
+    });
+    siteHeader.classList.toggle("is-over-dark-work", overDarkSection);
   };
-
-  for (const item of flowingItems) {
-    const button = item.querySelector(".flowing-menu-trigger");
-    const track = item.querySelector(".flowing-menu-track");
-    const group = track?.firstElementChild;
-    if (!(button instanceof HTMLButtonElement) || !(track instanceof HTMLElement) || !(group instanceof HTMLElement)) {
-      continue;
-    }
-
-    const repeatedGroup = group.cloneNode(true);
-    repeatedGroup.setAttribute("aria-hidden", "true");
-    const repeatedVideo = repeatedGroup.querySelector("iframe");
-    if (repeatedVideo) {
-      const ovleArt = repeatedVideo.closest(".art-ovle");
-      repeatedVideo.remove();
-      if (ovleArt) {
-        const orbit = document.createElement("span");
-        orbit.className = "ovle-orbit";
-        const wordmark = document.createElement("span");
-        wordmark.className = "ovle-wordmark";
-        wordmark.textContent = "Ovle";
-        const subtitle = document.createElement("span");
-        subtitle.className = "ovle-subtitle";
-        subtitle.textContent = "FASHION BRANDING";
-        ovleArt.append(orbit, wordmark, subtitle);
-      }
-    }
-    track.append(repeatedGroup);
-
-    button.addEventListener("pointerenter", (event) => {
-      if (focusedFlowingItem !== item) {
-        focusedFlowingItem = null;
-      }
-      hoveredFlowingItem = item;
-      previousPointerX = event.clientX;
-      updateFlowingMenu();
-    });
-
-    button.addEventListener("pointermove", (event) => {
-      if (hoveredFlowingItem !== item) {
-        return;
-      }
-      const bounds = button.getBoundingClientRect();
-      const offsetX = event.clientX - bounds.left - bounds.width / 2;
-      const offsetY = event.clientY - bounds.top - bounds.height / 2;
-      const pointerDelta = previousPointerX === null ? 0 : event.clientX - previousPointerX;
-      previousPointerX = event.clientX;
-      item.style.setProperty("--flowing-follow-x", `${clamp(offsetX * flowingFollowCursor, -130, 130)}px`);
-      item.style.setProperty("--flowing-stretch", String(1 + clamp(Math.abs(pointerDelta) / 100 * flowingStretch, 0, flowingStretch)));
-      button.style.setProperty("--flowing-magnet-x", `${clamp(offsetX * flowingMagnet, -20, 20)}px`);
-      button.style.setProperty("--flowing-magnet-y", `${clamp(offsetY * flowingMagnet, -12, 12)}px`);
-    });
-
-    button.addEventListener("pointerleave", () => {
-      if (hoveredFlowingItem === item) {
-        hoveredFlowingItem = null;
-      }
-      previousPointerX = null;
-      item.style.removeProperty("--flowing-follow-x");
-      item.style.removeProperty("--flowing-stretch");
-      button.style.removeProperty("--flowing-magnet-x");
-      button.style.removeProperty("--flowing-magnet-y");
-      updateFlowingMenu();
-    });
-
-    button.addEventListener("focus", () => {
-      focusedFlowingItem = item;
-      updateFlowingMenu();
-    });
-
-    button.addEventListener("blur", (event) => {
-      if (!(event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) && focusedFlowingItem === item) {
-        focusedFlowingItem = null;
-        updateFlowingMenu();
-      }
-    });
-
-    button.addEventListener("click", () => {
-      const art = group.querySelector(".work-art");
-      const category = button.querySelector(".flowing-menu-category");
-      const title = button.querySelector(".flowing-menu-title strong");
-      const description = button.querySelector(".flowing-menu-description");
-      if (
-        !(projectDialog instanceof HTMLElement)
-        || !(projectDialogArt instanceof HTMLElement)
-        || !projectDialogCategory || !(projectDialogTitle instanceof HTMLElement) || !projectDialogDescription
-        || !art || !category || !title || !description
-      ) {
-        console.error("프로젝트 상세 화면을 열 수 없습니다.");
-        return;
-      }
-
-      if (pausedPreview) {
-        pausedPreview.frame.setAttribute("src", pausedPreview.src);
-        pausedPreview = null;
-      }
-      detailVideo = null;
-      const artwork = art.cloneNode(true);
-      const detailFrame = artwork.querySelector("iframe");
-      const previewFrame = art.querySelector("iframe");
-      const previewSrc = previewFrame?.getAttribute("src");
-      if (detailFrame instanceof HTMLIFrameElement && previewFrame instanceof HTMLIFrameElement && previewSrc) {
-        detailFrame.setAttribute("inert", "");
-        pausedPreview = { frame: previewFrame, src: previewSrc };
-        detailVideo = { frame: detailFrame, src: previewSrc };
-        previewFrame.removeAttribute("src");
-      }
-      projectDialogArt.replaceChildren(artwork);
-      const showGallery = button.dataset.projectGallery === "changwon";
-      projectDialogArt.hidden = showGallery;
-      for (const card of [galleryPreviousCard, galleryCurrentCard, galleryNextCard]) {
-        card?.getAnimations().forEach((animation) => animation.cancel());
-      }
-      galleryMotion?.cancel();
-      galleryCoast?.remove();
-      galleryCoast = null;
-      galleryStage?.classList.remove("is-coasting");
-      galleryMotion = null;
-      galleryPending = 0;
-      galleryPointer = null;
-      resetGalleryDrag(0, false);
-      if (projectGallery instanceof HTMLElement) {
-        projectGallery.hidden = !showGallery;
-        if (showGallery) {
-          showGalleryImage(0);
-        }
-      } else if (showGallery) {
-        console.error("프로젝트 이미지 슬라이드를 찾을 수 없습니다.");
-      }
-      projectDialogCategory.textContent = category.textContent;
-      projectDialogTitle.textContent = title.textContent;
-      projectDialogDescription.textContent = description.textContent;
-      selectedProjectButton = button;
-      projectDialog.hidden = false;
-      document.documentElement.classList.add("project-detail-scrolling");
-      projectDialog.scrollIntoView({ behavior: "instant", block: "start" });
-      projectDialogTitle.focus({ preventScroll: true });
-    });
-  }
-
-  updateMarqueeDuration();
-  window.addEventListener("resize", updateMarqueeDuration, { passive: true });
-  if (document.fonts) {
-    void document.fonts.ready.then(updateMarqueeDuration);
-  }
-
-  const flowingMenuHeader = document.querySelector(".site-header");
-  if (
-    flowingMenuSection instanceof HTMLElement
-    && flowingMenuHeader instanceof HTMLElement
-    && "IntersectionObserver" in window
-  ) {
-    const visibleDarkSections = new Set();
-    const headerObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          visibleDarkSections.add(entry.target);
-        } else {
-          visibleDarkSections.delete(entry.target);
-        }
-      }
-      flowingMenuHeader.classList.toggle("is-over-dark-work", visibleDarkSections.size > 0);
-    }, { rootMargin: "-80px 0px -80px 0px" });
-    headerObserver.observe(flowingMenuSection);
-    if (projectDialog instanceof HTMLElement) {
-      headerObserver.observe(projectDialog);
-    }
-    const contactSection = document.querySelector(".contact-section");
-    if (contactSection instanceof HTMLElement) {
-      headerObserver.observe(contactSection);
-    }
-  }
+  window.addEventListener("scroll", updateHeaderContrast, { passive: true });
+  window.addEventListener("resize", updateHeaderContrast, { passive: true });
+  updateHeaderContrast();
 }
 
 const scrollStories = [...document.querySelectorAll(".work-card-story:not(.work-card-video)")].flatMap((card) => {

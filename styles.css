@@ -3397,10 +3397,6 @@ main > section,
   }
 }
 
-html.project-detail-scrolling {
-  scroll-snap-type: none;
-}
-
 .project-dialog {
   position: relative;
   width: 100%;
@@ -3412,69 +3408,8 @@ html.project-detail-scrolling {
   border: 0;
   color: #fff;
   background: #120f17;
-}
-
-.project-dialog-art {
-  position: absolute;
-  inset: 0;
-}
-
-.project-dialog-art::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32), transparent 25%);
-  content: "";
-  pointer-events: none;
-}
-
-.project-dialog-art .work-art {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  border-radius: 0;
-}
-
-.project-dialog-art .art-wordmark {
-  font-size: clamp(42px, 6vw, 104px);
-}
-
-.project-dialog-art .art-gijang .art-wordmark {
-  font-size: clamp(24px, 2.5vw, 38px);
-}
-
-.project-dialog-art .art-emblem {
-  width: clamp(100px, 10vw, 160px);
-  height: clamp(116px, 12vw, 185px);
-  font-size: clamp(40px, 4vw, 64px);
-}
-
-.project-dialog-art .art-emblem i {
-  font-size: 0.38em;
-}
-
-.project-dialog-art .dasi-wordmark {
-  font-size: clamp(120px, 14vw, 210px);
-}
-
-.project-dialog-art .photo-frame {
-  width: clamp(200px, 20vw, 320px);
-  height: clamp(240px, 25vw, 390px);
-}
-
-.project-dialog-art .photo-frame span {
-  font-size: clamp(20px, 2vw, 32px);
-}
-
-.project-dialog-art .art-ovle iframe {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 177.78vh);
-  width: max(100%, 177.78dvh);
-  height: max(100%, 56.25vw);
-  aspect-ratio: auto;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .project-gallery {
@@ -3482,6 +3417,11 @@ html.project-detail-scrolling {
   inset: 0;
   overflow: hidden;
   background: #171d1a;
+}
+
+.project-gallery:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
 }
 
 .project-gallery-backdrop {
@@ -3599,50 +3539,113 @@ html.project-detail-scrolling {
   white-space: nowrap;
 }
 
-.project-dialog-details {
+.project-gallery[hidden],
+.project-placeholder[hidden] {
+  display: none;
+}
+
+.project-placeholder {
   position: absolute;
-  z-index: 1;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(24px, env(safe-area-inset-bottom));
-  left: max(16px, env(safe-area-inset-left));
+  inset: 0;
   display: grid;
-  width: fit-content;
-  max-width: min(840px, calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
-  grid-template-areas: "category title description";
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: 12px 20px;
-  align-items: center;
-  margin: 0 auto;
-  padding: 14px 22px;
-  text-shadow: 0 1px 5px #000, 0 0 12px rgba(0, 0, 0, 0.8);
-  pointer-events: none;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 100px 24px;
+  background: radial-gradient(circle at 50% 40%, #34443c, #171d1a 70%);
+  text-align: center;
 }
 
-.project-dialog-details p {
+.project-placeholder h2 {
   margin: 0;
-  font-size: clamp(12px, 1.2vw, 16px);
-  line-height: 1.6;
-}
-
-.project-dialog-details .project-dialog-category {
-  grid-area: category;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-.project-dialog-details #project-dialog-description {
-  grid-area: description;
-}
-
-.project-dialog-details h2 {
-  grid-area: title;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2vw, 30px);
-  font-weight: 600;
+  font-size: clamp(32px, 5vw, 64px);
   letter-spacing: -0.04em;
-  line-height: 1.1;
+}
+
+.project-placeholder p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+}
+
+.project-selector {
+  --active-project: 0;
+  position: absolute;
+  z-index: 3;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  width: min(540px, calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(25, 30, 28, 0.16);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  transform: translateX(-50%);
+}
+
+.project-selector-lens {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 5);
+  pointer-events: none;
+  transform: translateX(calc(var(--active-project) * 100%));
+  transition: transform 720ms cubic-bezier(0.18, 1.22, 0.28, 1);
+}
+
+.project-selector-lens-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 180ms ease-out, background 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.project-selector.is-pressing .project-selector-lens-surface {
+  background: rgba(255, 255, 255, 0.27);
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.45), 0 5px 16px rgba(0, 0, 0, 0.25);
+  transform: scale(1.12, 1.16);
+}
+
+.project-selector button {
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  font-size: clamp(10px, 2.8vw, 14px);
+  font-weight: 600;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.project-selector button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-selector-lens,
+  .project-selector-lens-surface {
+    transition: none;
+  }
+
+  .project-selector.is-pressing .project-selector-lens-surface {
+    transform: none;
+  }
 }
 
 @media (max-width: 760px) {
@@ -3662,22 +3665,6 @@ html.project-detail-scrolling {
     filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
   }
 
-  .project-dialog-details {
-    grid-template-areas:
-      "category category"
-      "title description";
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 6px 16px;
-    padding: 14px 22px;
-  }
-
-  .project-dialog-details p {
-    font-size: 12px;
-  }
-
-  .project-dialog-details .project-dialog-category {
-    font-size: 9px;
-  }
 }
 
 .contact-section[id] {

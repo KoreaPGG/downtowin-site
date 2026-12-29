@@ -50,10 +50,9 @@
           >
             <li><span>01</span><a href="#about">ABOUT</a></li>
             <li><span>02</span><a href="#services">WHAT WE DO</a></li>
-            <li><span>03</span><a href="#work">SELECTED WORK</a></li>
-            <li><span>04</span><a href="#recognition">RESEARCH</a></li>
-            <li><span>05</span><a href="#history">STUDIO TIMELINE</a></li>
-            <li><span>06</span><a href="#contact">CONTACT</a></li>
+            <li><span>03</span><a href="#recognition">RESEARCH</a></li>
+            <li><span>04</span><a href="#history">STUDIO TIMELINE</a></li>
+            <li><span>05</span><a href="#contact">CONTACT</a></li>
           </ol>
         </nav>
         <aside class="site-menu-meta" aria-label="연락처 및 소셜 링크">
@@ -113,18 +112,39 @@
               <li>굿즈·응원 디자인과 브랜드 가이드</li>
             </ul>
           </article>
-          <article class="service-card">
-            <div class="service-symbol symbol-match" aria-hidden="true">
-              <span>90</span><i></i><b></b>
+          <section class="project-dialog" id="project-detail" aria-label="브랜드 프로젝트">
+            <div class="project-gallery" role="region" tabindex="0" aria-label="창원FC 이미지 슬라이드. 좌우로 밀거나 양옆 이미지를 선택해 이동할 수 있습니다.">
+              <img class="project-gallery-backdrop" alt="" aria-hidden="true" />
+              <img class="project-gallery-backdrop project-gallery-backdrop-incoming" alt="" aria-hidden="true" />
+              <div class="project-gallery-image">
+                <div class="project-gallery-stage">
+                  <button type="button" class="project-gallery-card project-gallery-card-previous" aria-label="이전 이미지 보기">
+                    <img alt="" draggable="false" />
+                  </button>
+                  <div class="project-gallery-card project-gallery-card-current">
+                    <img class="project-gallery-current-image" alt="" draggable="false" />
+                    <p class="project-gallery-error" role="alert" hidden>이미지를 불러올 수 없습니다.</p>
+                  </div>
+                  <button type="button" class="project-gallery-card project-gallery-card-next" aria-label="다음 이미지 보기">
+                    <img alt="" draggable="false" />
+                  </button>
+                </div>
+              </div>
+              <p class="project-gallery-status" aria-live="polite" aria-atomic="true"></p>
             </div>
-            <h3>소셜 미디어 &amp; 매치데이</h3>
-            <p>시즌 콘텐츠 기획과 경기 현장 운영을 연결해 팬의 참여와 경험을 넓힙니다.</p>
-            <ul>
-              <li>시즌 단위 소셜 콘텐츠 운영</li>
-              <li>실시간 경기 디자인 대응</li>
-              <li>현장 이벤트 및 팬 참여 콘텐츠</li>
-            </ul>
-          </article>
+            <div class="project-placeholder" role="status" aria-live="polite" hidden>
+              <h2 class="project-placeholder-title"></h2>
+              <p>이미지 준비 중</p>
+            </div>
+            <div class="project-selector" role="group" aria-label="브랜드 선택">
+              <span class="project-selector-lens" aria-hidden="true"><span class="project-selector-lens-surface"></span></span>
+              <button type="button" aria-pressed="true" data-project="changwon" data-project-name="창원FC">창원FC</button>
+              <button type="button" aria-pressed="false" data-project="gijang" data-project-name="기장군민축구단">기장군민</button>
+              <button type="button" aria-pressed="false" data-project="dasi" data-project-name="dasi,">dasi,</button>
+              <button type="button" aria-pressed="false" data-project="jinachin" data-project-name="Jinachin">Jinachin</button>
+              <button type="button" aria-pressed="false" data-project="ovle" data-project-name="Ovle">Ovle</button>
+            </div>
+          </section>
           <article class="service-card service-type-design">
             <button
               class="service-symbol type-specimen"
@@ -179,167 +199,6 @@
               <li>룩북·화보·온오프라인 캠페인</li>
             </ul>
           </article>
-        </div>
-      </section>
-
-      <div class="project-dialog" id="project-detail" role="region" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-description" hidden>
-        <div class="project-dialog-art" aria-hidden="true"></div>
-        <div class="project-gallery" role="region" aria-label="창원FC 이미지 슬라이드. 좌우로 밀거나 양옆 이미지를 선택해 이동할 수 있습니다." hidden>
-          <img class="project-gallery-backdrop" alt="" aria-hidden="true" />
-          <img class="project-gallery-backdrop project-gallery-backdrop-incoming" alt="" aria-hidden="true" />
-          <div class="project-gallery-image">
-            <div class="project-gallery-stage">
-              <button type="button" class="project-gallery-card project-gallery-card-previous" aria-label="이전 이미지 보기">
-                <img alt="" draggable="false" />
-              </button>
-              <div class="project-gallery-card project-gallery-card-current">
-                <img class="project-gallery-current-image" alt="" draggable="false" />
-                <p class="project-gallery-error" role="alert" hidden>이미지를 불러올 수 없습니다.</p>
-              </div>
-              <button type="button" class="project-gallery-card project-gallery-card-next" aria-label="다음 이미지 보기">
-                <img alt="" draggable="false" />
-              </button>
-            </div>
-          </div>
-          <p class="project-gallery-status" aria-live="polite" aria-atomic="true"></p>
-        </div>
-        <div class="project-dialog-details">
-          <p class="project-dialog-category"></p>
-          <h2 id="project-dialog-title" tabindex="-1"></h2>
-          <p id="project-dialog-description"></p>
-        </div>
-      </div>
-
-      <section class="work-section flowing-menu-section" id="work" aria-labelledby="selected-work-title">
-        <div class="section-shell">
-          <div class="flowing-menu-section-heading">
-            <h2 id="selected-work-title">SELECTED WORK</h2>
-          </div>
-          <ol class="flowing-menu" data-flowing-menu aria-label="주요 프로젝트">
-            <li class="flowing-menu-item">
-              <button class="flowing-menu-trigger" type="button" aria-controls="project-detail" data-project-gallery="changwon">
-                <span class="flowing-menu-index" aria-hidden="true">01</span>
-                <span class="flowing-menu-title">
-                  <span class="flowing-menu-category">SPORTS BRANDING · SOCIAL DESIGN</span>
-                  <strong>창원FC</strong>
-                </span>
-                <span class="flowing-menu-description">시즌 비주얼 시스템 / 소셜 미디어 운영</span>
-              </button>
-              <div class="flowing-menu-marquee" aria-hidden="true">
-                <div class="flowing-menu-track">
-                  <div class="flowing-menu-group">
-                    <span class="flowing-menu-copy">창원FC</span>
-                    <div class="flowing-menu-preview">
-                      <div class="work-art art-changwon">
-                        <span class="art-wordmark">CHANGWON<br />FOOTBALL CLUB</span>
-                        <div class="art-lines"></div>
-                        <span class="art-number">20<br />26</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li class="flowing-menu-item">
-              <button class="flowing-menu-trigger" type="button" aria-controls="project-detail">
-                <span class="flowing-menu-index" aria-hidden="true">02</span>
-                <span class="flowing-menu-title">
-                  <span class="flowing-menu-category">SPORTS BRANDING</span>
-                  <strong>기장군민축구단</strong>
-                </span>
-                <span class="flowing-menu-description">구단 디자인 개선</span>
-              </button>
-              <div class="flowing-menu-marquee" aria-hidden="true">
-                <div class="flowing-menu-track">
-                  <div class="flowing-menu-group">
-                    <span class="flowing-menu-copy">기장군민축구단</span>
-                    <div class="flowing-menu-preview">
-                      <div class="work-art art-gijang">
-                        <span class="art-emblem">G<br /><i>FC</i></span>
-                        <span class="art-wordmark">GUNMIN<br />FOOTBALL</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li class="flowing-menu-item">
-              <button class="flowing-menu-trigger" type="button" aria-controls="project-detail">
-                <span class="flowing-menu-index" aria-hidden="true">03</span>
-                <span class="flowing-menu-title">
-                  <span class="flowing-menu-category">FASHION BRANDING</span>
-                  <strong>dasi,</strong>
-                </span>
-                <span class="flowing-menu-description">패션 브랜드 아이덴티티</span>
-              </button>
-              <div class="flowing-menu-marquee" aria-hidden="true">
-                <div class="flowing-menu-track">
-                  <div class="flowing-menu-group">
-                    <span class="flowing-menu-copy">dasi,</span>
-                    <div class="flowing-menu-preview">
-                      <div class="work-art art-dasi">
-                        <span class="dasi-wordmark">dasi,</span>
-                        <span class="dasi-subtitle">A STUDY IN FORM &amp; EVERYDAY</span>
-                        <div class="dasi-shape"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li class="flowing-menu-item">
-              <button class="flowing-menu-trigger" type="button" aria-controls="project-detail">
-                <span class="flowing-menu-index" aria-hidden="true">04</span>
-                <span class="flowing-menu-title">
-                  <span class="flowing-menu-category">PHOTOGRAPHY</span>
-                  <strong>Jinachin</strong>
-                </span>
-                <span class="flowing-menu-description">사진 및 현장 기록</span>
-              </button>
-              <div class="flowing-menu-marquee" aria-hidden="true">
-                <div class="flowing-menu-track">
-                  <div class="flowing-menu-group">
-                    <span class="flowing-menu-copy">Jinachin</span>
-                    <div class="flowing-menu-preview">
-                      <div class="work-art art-photo">
-                        <div class="photo-frame"><span>THE<br />GAME<br />IN MOTION</span></div>
-                        <span class="photo-index">JINACHIN / 2026</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li class="flowing-menu-item">
-              <button class="flowing-menu-trigger" type="button" aria-controls="project-detail">
-                <span class="flowing-menu-index" aria-hidden="true">05</span>
-                <span class="flowing-menu-title">
-                  <span class="flowing-menu-category">FASHION BRANDING</span>
-                  <strong>Ovle</strong>
-                </span>
-                <span class="flowing-menu-description">패션 브랜드 · 론칭 준비 중</span>
-              </button>
-              <div class="flowing-menu-marquee" aria-hidden="true">
-                <div class="flowing-menu-track">
-                  <div class="flowing-menu-group">
-                    <span class="flowing-menu-copy">Ovle</span>
-                    <div class="flowing-menu-preview">
-                      <div class="work-art art-ovle">
-                        <iframe
-                          src="https://player.vimeo.com/video/1201914005?title=0&amp;byline=0&amp;portrait=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;background=1"
-                          title="Ovle 브랜드 영상"
-                          loading="lazy"
-                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                          referrerpolicy="strict-origin-when-cross-origin"
-                          tabindex="-1"
-                        ></iframe>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-          </ol>
         </div>
       </section>
 
