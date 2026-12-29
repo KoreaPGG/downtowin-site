@@ -324,10 +324,338 @@ if (flowingMenu instanceof HTMLOListElement) {
   const projectDialogCategory = projectDialog?.querySelector(".project-dialog-category");
   const projectDialogTitle = projectDialog?.querySelector("#project-dialog-title");
   const projectDialogDescription = projectDialog?.querySelector("#project-dialog-description");
+  const projectGallery = projectDialog?.querySelector(".project-gallery");
+  const galleryStage = projectGallery?.querySelector(".project-gallery-stage");
+  const galleryImage = projectGallery?.querySelector(".project-gallery-current-image");
+  const galleryBackdrop = projectGallery?.querySelector(".project-gallery-backdrop");
+  const galleryIncomingBackdrop = projectGallery?.querySelector(".project-gallery-backdrop-incoming");
+  const galleryPreviousCard = projectGallery?.querySelector(".project-gallery-card-previous");
+  const galleryNextCard = projectGallery?.querySelector(".project-gallery-card-next");
+  const galleryPreviousImage = galleryPreviousCard?.querySelector("img");
+  const galleryNextImage = galleryNextCard?.querySelector("img");
+  const galleryCurrentCard = projectGallery?.querySelector(".project-gallery-card-current");
+  const galleryError = projectGallery?.querySelector(".project-gallery-error");
+  const galleryStatus = projectGallery?.querySelector(".project-gallery-status");
+  const changwonImages = [
+    ["08.22", "0822", ["image 18.png", "image 19.png", "image 23.png"]],
+    ["09.05", "0905", ["뉴 라인업3-1 2.png"]],
+    ["09.13", "0913", ["image 18.png"]],
+    ["09.20", "0920", ["image 18.png", "image 19.png", "뉴 라인업3 1.png", "뉴 라인업3-1 1.png"]],
+    ["10.03", "1003", ["image 18.png", "image 21.png", "image 22.png"]],
+    ["11.07", "1107", ["image 18.png", "image 19.png", "image 20.png", "image 21.png"]],
+    ["득점", "득점", ["골.png", "골-1.png", "골-2.png", "골-3.png"]],
+    ["생일", "생일", ["뉴 라인업3.png", "뉴 라인업3-1.png"]],
+    ["이벤트", "이벤트", ["image 6.png", "image 7.png", "image 8.png", "image 9.png", "image 10.png", "image 14.png", "image 15.png", "image 16.png", "image 17.png"]],
+  ].flatMap(([label, folder, files]) => files.map((file, index) => ({
+    src: `assets/창원/${folder}/${file}`,
+    alt: `창원FC ${label} 이미지 ${index + 1}`,
+    label,
+  })));
   const flowingMenuSection = flowingMenu.closest(".flowing-menu-section");
   let pausedPreview = null;
   let detailVideo = null;
   let selectedProjectButton = null;
+  let galleryIndex = 0;
+  let galleryPending = 0;
+  let galleryMotion = null;
+  let galleryCoast = null;
+  let galleryPointer = null;
+  let galleryDragged = false;
+  let backdropMotion = null;
+
+  const positionGalleryCard = (offset, scale, drag = 0) => `translate(-50%, -50%) translateX(calc(var(--gallery-step) * ${offset} + ${drag}px)) scale(${scale})`;
+
+  const showGalleryBackdrop = (src, duration) => {
+    if (!(galleryBackdrop instanceof HTMLImageElement) || !(galleryIncomingBackdrop instanceof HTMLImageElement)) {
+      console.error("프로젝트 이미지 배경을 표시할 수 없습니다.");
+      return;
+    }
+
+    if (backdropMotion) {
+      galleryBackdrop.src = galleryIncomingBackdrop.src;
+      backdropMotion.cancel();
+    }
+    backdropMotion = null;
+    galleryIncomingBackdrop.onload = null;
+    galleryIncomingBackdrop.onerror = null;
+    if (!duration) {
+      galleryBackdrop.src = src;
+      return;
+    }
+
+    let started = false;
+    const fadeIn = () => {
+      if (started) return;
+      started = true;
+      backdropMotion = galleryIncomingBackdrop.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration, easing: "ease", fill: "forwards" },
+      );
+      backdropMotion.onfinish = () => {
+        galleryBackdrop.src = src;
+        backdropMotion.cancel();
+        backdropMotion = null;
+      };
+    };
+    galleryIncomingBackdrop.onload = fadeIn;
+    galleryIncomingBackdrop.onerror = () => console.error("프로젝트 이미지 배경을 불러올 수 없습니다:", galleryIncomingBackdrop.src);
+    galleryIncomingBackdrop.src = src;
+    if (galleryIncomingBackdrop.complete && galleryIncomingBackdrop.naturalWidth) fadeIn();
+  };
+
+  const showGalleryImage = (index, direction = 0, drag = 0, updateBackdrop = true) => {
+    if (
+      !(galleryImage instanceof HTMLImageElement)
+      || !(galleryBackdrop instanceof HTMLImageElement)
+      || !(galleryStage instanceof HTMLElement)
+      || !(galleryCurrentCard instanceof HTMLElement)
+      || !(galleryPreviousCard instanceof HTMLButtonElement)
+      || !(galleryNextCard instanceof HTMLButtonElement)
+      || !(galleryPreviousImage instanceof HTMLImageElement)
+      || !(galleryNextImage instanceof HTMLImageElement)
+      || !(galleryError instanceof HTMLElement)
+      || !(galleryStatus instanceof HTMLElement)
+    ) {
+      console.error("프로젝트 이미지 슬라이드를 표시할 수 없습니다.");
+      return;
+    }
+
+    galleryIndex = index;
+    const image = changwonImages[galleryIndex];
+    galleryImage.hidden = false;
+    galleryError.hidden = true;
+    galleryImage.alt = image.alt;
+    galleryImage.src = image.src;
+    const duration = direction && !prefersReducedMotion.matches ? 460 : 0;
+    if (updateBackdrop) showGalleryBackdrop(image.src, duration);
+    galleryPreviousImage.src = changwonImages[(galleryIndex - 1 + changwonImages.length) % changwonImages.length].src;
+    galleryNextImage.src = changwonImages[(galleryIndex + 1) % changwonImages.length].src;
+    galleryStatus.textContent = `${image.label} · ${galleryIndex + 1} / ${changwonImages.length}`;
+    if (duration) {
+      const options = { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+      const animateCard = (card, from, to, startOpacity, endOpacity) => card.animate(
+        [{ transform: positionGalleryCard(from, from === 0 ? 1 : 0.8, drag), opacity: startOpacity },
+          { transform: positionGalleryCard(to, to === 0 ? 1 : 0.8), opacity: endOpacity }],
+        options,
+      );
+      animateCard(galleryPreviousCard, -1 + direction, -1, direction > 0 ? 1 : 0, 0.6);
+      animateCard(galleryNextCard, 1 + direction, 1, direction < 0 ? 1 : 0, 0.6);
+      galleryMotion = animateCard(galleryCurrentCard, direction, 0, 0.6, 1);
+      galleryMotion.onfinish = () => {
+        galleryMotion = null;
+        advanceGallery();
+      };
+    }
+  };
+
+  const advanceGallery = () => {
+    while (!galleryMotion && galleryPending !== 0) {
+      const direction = Math.sign(galleryPending);
+      galleryPending -= direction;
+      showGalleryImage((galleryIndex + direction + changwonImages.length) % changwonImages.length, direction);
+    }
+  };
+
+  const coastGallery = (direction, drag, count, step, preloads) => {
+    if (!(galleryStage instanceof HTMLElement)) {
+      console.error("프로젝트 이미지 슬라이드를 표시할 수 없습니다.");
+      return;
+    }
+    const start = Math.min(1, Math.abs(drag) / step);
+    const duration = 350 + count * 160;
+    const options = { duration, easing: "cubic-bezier(0.16, 0.6, 0.22, 1)", fill: "both" };
+    const layer = document.createElement("div");
+    layer.className = "project-gallery-coast";
+    layer.setAttribute("aria-hidden", "true");
+
+    for (let order = -1; order <= count + 1; order += 1) {
+      const index = (galleryIndex + direction * order + changwonImages.length) % changwonImages.length;
+      const card = document.createElement("div");
+      const img = preloads.get(index) || document.createElement("img");
+      card.className = "project-gallery-card";
+      img.alt = "";
+      img.draggable = false;
+      img.decoding = "async";
+      img.onerror = () => console.error("프로젝트 이미지를 불러올 수 없습니다:", img.src);
+      if (!preloads.has(index)) img.src = changwonImages[index].src;
+      card.append(img);
+      layer.append(card);
+
+      const stops = [start, count, order - 1.4, order - 1, order, order + 1, order + 1.4]
+        .filter((progress) => progress >= start && progress <= count)
+        .sort((a, b) => a - b)
+        .filter((progress, i, values) => i === 0 || progress !== values[i - 1]);
+      const frames = stops.map((progress) => {
+        const distance = Math.abs(order - progress);
+        const initial = progress === start && Math.abs(order) <= 1;
+        const scale = initial ? (order === 0 ? 1 : 0.8) : 1 - 0.2 * Math.min(distance, 1);
+        const opacity = initial ? (order === 0 ? 1 : 0.6)
+          : distance <= 1 ? 1 - 0.4 * distance : Math.max(0, 0.6 * (1.4 - distance) / 0.4);
+        return {
+          offset: (progress - start) / (count - start),
+          transform: positionGalleryCard(direction * (order - progress), scale),
+          opacity,
+          zIndex: initial ? (order === 0 ? 2 : 1) : (distance < 0.5 ? 2 : 1),
+        };
+      });
+      card.animate(frames, options);
+    }
+
+    galleryCoast = layer;
+    galleryStage.append(layer);
+    galleryStage.classList.add("is-coasting");
+    const target = (galleryIndex + direction * count + changwonImages.length) % changwonImages.length;
+    showGalleryBackdrop(changwonImages[target].src, duration);
+    galleryMotion = layer.animate([{ opacity: 1 }, { opacity: 1 }], options);
+    galleryMotion.onfinish = () => {
+      galleryMotion = null;
+      layer.remove();
+      galleryCoast = null;
+      galleryStage.classList.remove("is-coasting");
+      showGalleryImage(target, 0, 0, false);
+      advanceGallery();
+    };
+  };
+
+  const moveGallery = (direction, drag = 0, count = 1, step = 0, preloads = new Map()) => {
+    if (galleryPointer?.dragging && galleryStage instanceof HTMLElement) {
+      if (galleryStage.hasPointerCapture(galleryPointer.id)) {
+        galleryStage.releasePointerCapture(galleryPointer.id);
+      }
+      resetGalleryDrag(galleryPointer.drag, false);
+      galleryPointer = null;
+    }
+    if (drag && !galleryMotion && galleryPending === 0) {
+      if (count > 1 && step > 0 && !prefersReducedMotion.matches) {
+        coastGallery(direction, drag, count, step, preloads);
+        return;
+      }
+      galleryPending = direction * (count - 1);
+      showGalleryImage((galleryIndex + direction + changwonImages.length) % changwonImages.length, direction, drag);
+      if (!galleryMotion) advanceGallery();
+      return;
+    }
+    galleryPending += direction;
+    advanceGallery();
+  };
+
+  const resetGalleryDrag = (drag, animate) => {
+    if (!(galleryStage instanceof HTMLElement)) return;
+    galleryStage.style.removeProperty("--gallery-drag");
+    galleryStage.classList.remove("is-dragging");
+    if (!drag || !animate || prefersReducedMotion.matches) return;
+
+    const options = { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+    for (const [card, offset, scale] of [
+      [galleryPreviousCard, -1, 0.8],
+      [galleryCurrentCard, 0, 1],
+      [galleryNextCard, 1, 0.8],
+    ]) {
+      if (!(card instanceof HTMLElement)) continue;
+      const animation = card.animate(
+        [{ transform: positionGalleryCard(offset, scale, drag) }, { transform: positionGalleryCard(offset, scale) }],
+        options,
+      );
+      if (card === galleryCurrentCard) {
+        galleryMotion = animation;
+        animation.onfinish = () => {
+          galleryMotion = null;
+          advanceGallery();
+        };
+      }
+    }
+  };
+
+  galleryPreviousCard?.addEventListener("click", () => moveGallery(-1));
+  galleryNextCard?.addEventListener("click", () => moveGallery(1));
+  galleryStage?.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || galleryMotion || !(galleryCurrentCard instanceof HTMLElement)
+      || !(galleryNextCard instanceof HTMLElement) || (event.pointerType === "mouse" && event.button !== 0)) {
+      return;
+    }
+    galleryDragged = false;
+    const currentBounds = galleryCurrentCard.getBoundingClientRect();
+    const nextBounds = galleryNextCard.getBoundingClientRect();
+    const step = nextBounds.left + nextBounds.width / 2 - currentBounds.left - currentBounds.width / 2;
+    galleryPointer = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, drag: 0, dragging: false, step,
+      samples: [{ x: event.clientX, time: event.timeStamp }], preloads: new Map(),
+    };
+  });
+  const recordGalleryPointer = (event) => {
+    galleryPointer.samples.push({ x: event.clientX, time: event.timeStamp });
+    galleryPointer.samples = galleryPointer.samples.filter((sample) => event.timeStamp - sample.time <= 120);
+  };
+  galleryStage?.addEventListener("pointermove", (event) => {
+    if (!galleryPointer || event.pointerId !== galleryPointer.id || !(galleryStage instanceof HTMLElement)) return;
+    const dx = event.clientX - galleryPointer.x;
+    const dy = event.clientY - galleryPointer.y;
+    if (!galleryPointer.dragging) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        galleryPointer = null;
+        return;
+      }
+      galleryPointer.dragging = true;
+      galleryDragged = true;
+      galleryStage.setPointerCapture(event.pointerId);
+      galleryStage.classList.add("is-dragging");
+    }
+    recordGalleryPointer(event);
+    galleryPointer.drag = Math.max(-galleryPointer.step, Math.min(galleryPointer.step, dx));
+    galleryStage.style.setProperty("--gallery-drag", `${galleryPointer.drag}px`);
+    if (Math.abs(dx) >= 30) {
+      const direction = dx < 0 ? 1 : -1;
+      for (let order = 2; order <= 5; order += 1) {
+        const index = (galleryIndex + direction * order + changwonImages.length) % changwonImages.length;
+        if (galleryPointer.preloads.has(index)) continue;
+        const img = new Image();
+        img.decoding = "async";
+        img.onerror = () => console.error("프로젝트 이미지를 불러올 수 없습니다:", img.src);
+        img.src = changwonImages[index].src;
+        galleryPointer.preloads.set(index, img);
+      }
+    }
+  });
+  galleryStage?.addEventListener("click", (event) => {
+    if (galleryDragged && event.detail !== 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      galleryDragged = false;
+    }
+  }, true);
+  window.addEventListener("pointerup", (event) => {
+    if (!galleryPointer || event.pointerId !== galleryPointer.id) {
+      return;
+    }
+    recordGalleryPointer(event);
+    const { drag, dragging, samples, step, preloads } = galleryPointer;
+    galleryPointer = null;
+    if (dragging && Math.abs(drag) >= 50) {
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const elapsed = last.time - first.time;
+      const velocity = elapsed > 0 ? (last.x - first.x) / elapsed : 0;
+      const count = velocity * drag > 0 ? 1 + Math.min(3, Math.floor(Math.abs(velocity) / 0.65)) : 1;
+      resetGalleryDrag(drag, false);
+      moveGallery(drag < 0 ? 1 : -1, drag, count, step, preloads);
+    } else if (dragging) {
+      resetGalleryDrag(drag, true);
+    }
+  });
+  window.addEventListener("pointercancel", (event) => {
+    if (galleryPointer?.id === event.pointerId) {
+      resetGalleryDrag(galleryPointer.drag, galleryPointer.dragging);
+      galleryPointer = null;
+    }
+  });
+  galleryImage?.addEventListener("error", () => {
+    if (galleryImage instanceof HTMLImageElement && galleryError instanceof HTMLElement) {
+      console.error("프로젝트 이미지를 불러올 수 없습니다:", galleryImage.src);
+      galleryImage.hidden = true;
+      galleryError.hidden = false;
+    }
+  });
 
   if (
     projectDialog instanceof HTMLElement
@@ -346,6 +674,9 @@ if (flowingMenu instanceof HTMLOListElement) {
       if (event.key === "Escape") {
         event.preventDefault();
         returnToProjects();
+      } else if (projectGallery instanceof HTMLElement && !projectGallery.hidden && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        moveGallery(event.key === "ArrowLeft" ? -1 : 1);
       }
     });
     const updateProjectScroll = () => {
@@ -490,6 +821,27 @@ if (flowingMenu instanceof HTMLOListElement) {
         previewFrame.removeAttribute("src");
       }
       projectDialogArt.replaceChildren(artwork);
+      const showGallery = button.dataset.projectGallery === "changwon";
+      projectDialogArt.hidden = showGallery;
+      for (const card of [galleryPreviousCard, galleryCurrentCard, galleryNextCard]) {
+        card?.getAnimations().forEach((animation) => animation.cancel());
+      }
+      galleryMotion?.cancel();
+      galleryCoast?.remove();
+      galleryCoast = null;
+      galleryStage?.classList.remove("is-coasting");
+      galleryMotion = null;
+      galleryPending = 0;
+      galleryPointer = null;
+      resetGalleryDrag(0, false);
+      if (projectGallery instanceof HTMLElement) {
+        projectGallery.hidden = !showGallery;
+        if (showGallery) {
+          showGalleryImage(0);
+        }
+      } else if (showGallery) {
+        console.error("프로젝트 이미지 슬라이드를 찾을 수 없습니다.");
+      }
       projectDialogCategory.textContent = category.textContent;
       projectDialogTitle.textContent = title.textContent;
       projectDialogDescription.textContent = description.textContent;
@@ -550,6 +902,26 @@ if (scrollStories.length) {
     const enabled = !prefersReducedMotion.matches && storyViewport.matches;
     for (const story of scrollStories) {
       story.card.classList.toggle("is-scroll-story", enabled);
+    }
+
+    const firstStoryBounds = scrollStories[0].card.getBoundingClientRect();
+    const lastStoryBounds = scrollStories.at(-1).card.getBoundingClientRect();
+    const firstStoryStart = window.scrollY + firstStoryBounds.top;
+    const lastStoryEnd = window.scrollY + lastStoryBounds.bottom;
+    const lastServiceCard = document.querySelector(".service-card:last-child");
+    const snapTransitionStart = lastServiceCard instanceof HTMLElement
+      ? window.scrollY
+        + lastServiceCard.getBoundingClientRect().top
+        - (Number.parseFloat(getComputedStyle(lastServiceCard).scrollMarginTop) || 0)
+      : firstStoryStart - window.innerHeight;
+    const storyScrollActive = window.scrollY >= snapTransitionStart && window.scrollY < lastStoryEnd;
+    document.documentElement.classList.toggle("work-story-scroll-active", storyScrollActive);
+    document.documentElement.classList.toggle(
+      "mandatory-snap-active",
+      !storyScrollActive && !prefersReducedMotion.matches,
+    );
+
+    for (const story of scrollStories) {
       if (!enabled) {
         story.lastProgress = -1;
         story.lastDetailsHeight = -1;
