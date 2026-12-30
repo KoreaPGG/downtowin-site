@@ -436,7 +436,7 @@ button {
   .service-card.section-color-active:nth-child(2) { background-color: #e4f65f; }
   .service-card.section-color-active:nth-child(3) { background-color: #e0e8dd; }
   .service-card.section-color-active:nth-child(4) { background-color: #f38462; }
-  .service-card.section-color-active:nth-child(5) { background-color: #e6deee; }
+  .service-card.service-fashion.section-color-active { background-color: #e6deee; }
 
   .work-heading.section-color-transition,
   .work-card.section-color-transition {
@@ -742,7 +742,7 @@ button {
   font-family: var(--font-display);
   font-size: clamp(35px, 4.8vw, 54px);
   font-weight: 600;
-  letter-spacing: -0.075em;
+  letter-spacing: 0;
   line-height: 1.3;
 }
 
@@ -876,7 +876,7 @@ button {
     #ee7047;
 }
 
-.service-card:nth-child(5) {
+.service-card.service-fashion {
   --service-muted: #534c5e;
   --service-line: rgba(38, 32, 45, 0.2);
   --service-symbol: #373246;
@@ -921,7 +921,7 @@ button {
   height: clamp(58px, 6vw, 84px);
 }
 
-.service-card:nth-child(5) .symbol-fashion {
+.service-card.service-fashion .symbol-fashion {
   width: clamp(170px, 18vw, 240px);
   height: clamp(130px, 14vw, 190px);
   padding: clamp(16px, 2vw, 24px);
@@ -1164,7 +1164,7 @@ button {
   margin: auto 0 13px;
   font-size: clamp(25px, 3vw, 42px);
   font-weight: 600;
-  letter-spacing: -0.07em;
+  letter-spacing: 0;
   line-height: 1.16;
 }
 
@@ -1342,7 +1342,7 @@ button {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   transition: color 180ms ease;
 }
 
@@ -1630,7 +1630,7 @@ button {
   margin: 0 0 5px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 .award-item div > span {
@@ -1735,7 +1735,7 @@ button {
   font-family: var(--font-display);
   font-size: clamp(32px, 4vw, 47px);
   font-weight: 600;
-  letter-spacing: -0.07em;
+  letter-spacing: 0;
   line-height: 1.3;
 }
 
@@ -1862,7 +1862,7 @@ button {
     min-height: 540px;
   }
 
-  .service-card:nth-child(5) {
+  .service-card.service-fashion {
     grid-column: 1 / -1;
     min-height: 460px;
   }
@@ -1914,7 +1914,7 @@ button {
     min-height: 560px;
   }
 
-  .service-card:nth-child(5) {
+  .service-card.service-fashion {
     grid-column: 1 / -1;
     min-height: 500px;
   }
@@ -2010,7 +2010,7 @@ button {
   .service-card:nth-child(2),
   .service-card:nth-child(3),
   .service-card:nth-child(4),
-  .service-card:nth-child(5) {
+  .service-card.service-fashion {
     grid-column: 1 / -1;
     min-height: max(540px, calc(100svh - 58px));
     padding: 25px 22px 30px;
@@ -2057,7 +2057,7 @@ button {
     height: min(24vw, 94px);
   }
 
-  .service-card:nth-child(5) .symbol-fashion {
+  .service-card.service-fashion .symbol-fashion {
     width: min(72vw, 280px);
     height: min(56vw, 220px);
     padding: 20px;
@@ -3003,7 +3003,7 @@ main > section,
     height: 40%;
   }
 
-  .services .service-card:nth-child(5) .symbol-fashion {
+  .services .service-card.service-fashion .symbol-fashion {
     padding: 10px;
     font-size: clamp(12px, 3vh, 20px);
   }
@@ -3104,7 +3104,7 @@ main > section,
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0;
 }
 
 .flowing-menu {
@@ -3173,7 +3173,7 @@ main > section,
   font-family: var(--font-display);
   font-size: clamp(28px, 4.5vw, 60px);
   font-weight: 600;
-  letter-spacing: -0.07em;
+  letter-spacing: 0;
   line-height: 1.08;
 }
 
@@ -3621,7 +3621,7 @@ main > section,
 .project-placeholder h2 {
   margin: 0;
   font-size: clamp(32px, 5vw, 64px);
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 .project-placeholder p {
@@ -3773,7 +3773,7 @@ main > section,
   color: #f5f7ef;
   font-size: clamp(56px, 8.5vw, 132px);
   font-weight: 600;
-  letter-spacing: -0.075em;
+  letter-spacing: 0;
   line-height: 0.9;
 }
 
