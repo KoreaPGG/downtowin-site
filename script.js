@@ -723,6 +723,93 @@ if (projectGallery instanceof HTMLElement) {
   showGalleryImage(0);
 }
 
+
+const jinachinAccordion = document.querySelector(".jinachin-accordion");
+const jinachinViewer = document.querySelector(".jinachin-viewer");
+if (jinachinAccordion instanceof HTMLElement && jinachinViewer instanceof HTMLDialogElement) {
+  const viewerFrame = jinachinViewer.querySelector(".jinachin-viewer-image");
+  const viewerImage = jinachinViewer.querySelector(".jinachin-viewer-image img");
+  const viewerError = jinachinViewer.querySelector(".jinachin-error");
+  const viewerStatus = jinachinViewer.querySelector(".jinachin-status");
+  const closeButton = jinachinViewer.querySelector(".jinachin-close");
+  const loadError = jinachinAccordion.querySelector(".jinachin-load-error");
+  if (viewerFrame instanceof HTMLElement && viewerImage instanceof HTMLImageElement && viewerError instanceof HTMLElement
+    && viewerStatus instanceof HTMLElement && closeButton instanceof HTMLButtonElement
+    && loadError instanceof HTMLElement) {
+    const groups = [
+      { prefix: "gijang", count: 30, label: "스포츠 기장" },
+      { prefix: "changwon", count: 23, label: "스포츠 창원" },
+      { prefix: "fashion", count: 11, label: "패션" },
+    ];
+    const photos = Array.from({ length: Math.max(...groups.map((group) => group.count)) }, (_, index) =>
+      groups.filter((group) => index < group.count).map((group) => ({
+        file: `${group.prefix}-${String(index + 1).padStart(2, "0")}.webp`,
+        label: `Jinachin ${group.label} 사진 ${index + 1}`,
+      })),
+    ).flat();
+    let activeIndex = 0;
+    let opener = null;
+    const showPhoto = (index) => {
+      activeIndex = (index + photos.length) % photos.length;
+      const photo = photos[activeIndex];
+      viewerImage.hidden = true;
+      viewerError.hidden = true;
+      viewerImage.alt = photo.label;
+      viewerStatus.textContent = `${activeIndex + 1} / ${photos.length}`;
+      viewerImage.src = `assets/jinachin/full/${photo.file}`;
+    };
+    viewerImage.addEventListener("load", () => { viewerImage.hidden = false; });
+    viewerImage.addEventListener("error", () => {
+      console.error("Jinachin 사진을 불러올 수 없습니다:", viewerImage.src);
+      viewerImage.hidden = true;
+      viewerError.hidden = false;
+    });
+    closeButton.addEventListener("click", () => jinachinViewer.close());
+    let viewerPress = null;
+    viewerFrame.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      viewerPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      viewerFrame.setPointerCapture(event.pointerId);
+    });
+    viewerFrame.addEventListener("pointerup", (event) => {
+      if (!viewerPress || viewerPress.id !== event.pointerId) return;
+      const dx = event.clientX - viewerPress.x;
+      const dy = event.clientY - viewerPress.y;
+      viewerPress = null;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy)) {
+        showPhoto(activeIndex + (dx < 0 ? 1 : -1));
+      }
+    });
+    viewerFrame.addEventListener("pointercancel", () => { viewerPress = null; });
+    jinachinViewer.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        jinachinViewer.close();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    jinachinViewer.addEventListener("close", () => {
+      document.documentElement.classList.remove("jinachin-viewer-open");
+      opener?.focus({ preventScroll: true });
+    });
+    if (typeof window.mountJinachinAccordion === "function") {
+      window.mountJinachinAccordion(jinachinAccordion, photos, (index, button) => {
+        opener = button;
+        showPhoto(index);
+        jinachinViewer.showModal();
+        document.documentElement.classList.add("jinachin-viewer-open");
+        closeButton.focus({ preventScroll: true });
+      });
+    } else {
+      console.error("Jinachin 아코디언 갤러리를 불러올 수 없습니다.");
+      loadError.hidden = false;
+    }
+  }
+}
+
 const dasiProject = document.querySelector(".project-dasi");
 const dasiRing = dasiProject?.querySelector(".project-dasi-ring");
 const dasiRingControl = dasiRing?.querySelector(".project-dasi-ring-control");
@@ -1109,8 +1196,66 @@ document.querySelectorAll(".project-dialog").forEach((projectSection) => {
   }
 });
 
+const fashionServiceCard = document.querySelector(".service-card.service-fashion");
+if (fashionServiceCard instanceof HTMLElement) {
+  const slideImages = [...fashionServiceCard.querySelectorAll(".service-fashion-slide")];
+  const slideError = fashionServiceCard.querySelector(".service-fashion-slide-error");
+  if (slideImages.length === 2 && slideError instanceof HTMLElement) {
+    const slideFiles = ["1.png", "2.png", "3.png"];
+    const slideDuration = 5000;
+    let activeLayer = 0;
+    let activeIndex = 0;
+    let timer = 0;
+    let sequence = 0;
+    let cardVisible = false;
+
+    const stopSlideshow = () => {
+      sequence += 1;
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    const scheduleNextSlide = () => {
+      stopSlideshow();
+      if (!cardVisible || document.hidden || prefersReducedMotion.matches) return;
+      const currentSequence = sequence;
+      timer = window.setTimeout(() => {
+        const nextIndex = (activeIndex + 1) % slideFiles.length;
+        const nextLayer = (activeLayer + 1) % slideImages.length;
+        const nextImage = slideImages[nextLayer];
+        nextImage.classList.remove("is-active");
+        nextImage.onload = () => {
+          if (currentSequence !== sequence || !cardVisible) return;
+          slideError.hidden = true;
+          slideImages[activeLayer].classList.remove("is-active");
+          nextImage.classList.add("is-active");
+          activeLayer = nextLayer;
+          activeIndex = nextIndex;
+          scheduleNextSlide();
+        };
+        nextImage.onerror = () => {
+          if (currentSequence !== sequence) return;
+          console.error("패션 브랜딩 서비스 이미지를 불러올 수 없습니다:", nextImage.src);
+          slideError.hidden = false;
+        };
+        nextImage.src = `assets/패션 브랜딩/${slideFiles[nextIndex]}`;
+      }, slideDuration);
+    };
+    slideImages[0].addEventListener("error", () => {
+      console.error("패션 브랜딩 서비스 이미지를 불러올 수 없습니다:", slideImages[0].src);
+      slideError.hidden = false;
+    });
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      cardVisible = entries.some((entry) => entry.isIntersecting);
+      scheduleNextSlide();
+    });
+    visibilityObserver.observe(fashionServiceCard);
+    document.addEventListener("visibilitychange", scheduleNextSlide);
+    prefersReducedMotion.addEventListener("change", scheduleNextSlide);
+  }
+}
+
 if (siteHeader instanceof HTMLElement) {
-  const darkSections = [...document.querySelectorAll(".project-dialog, .contact-section")];
+  const darkSections = [...document.querySelectorAll(".project-dialog, .history-section, .contact-section")];
   const updateHeaderContrast = () => {
     const headerCenter = siteHeader.getBoundingClientRect().height / 2;
     const overDarkSection = darkSections.some((section) => {
@@ -1712,5 +1857,51 @@ for (const specimen of typeSpecimens) {
         specimen.classList.add("is-ready", "is-revealing");
       }
     });
+  }
+}
+
+const typefaceTester = document.querySelector("[data-typeface-tester]");
+if (typefaceTester instanceof HTMLElement) {
+  const typefaceInput = typefaceTester.querySelector("[data-typeface-input]");
+  const typefaceMirror = typefaceTester.querySelector("[data-typeface-mirror]");
+  const typefaceStage = typefaceTester.querySelector("[data-typeface-stage]");
+  const fontButtons = [...typefaceTester.querySelectorAll(".typeface-font-picker button[data-typeface-font]")];
+
+  if (!(typefaceInput instanceof HTMLTextAreaElement)
+    || !(typefaceMirror instanceof HTMLElement)
+    || !(typefaceStage instanceof HTMLElement)
+    || fontButtons.length !== 2
+    || fontButtons.some((button) => !(button instanceof HTMLButtonElement))) {
+    console.error("서체 선택과 입력 미리보기에 필요한 요소를 찾을 수 없습니다.");
+  } else {
+    const updatePreview = () => {
+      typefaceMirror.textContent = typefaceInput.value;
+      typefaceInput.style.height = "auto";
+      typefaceInput.style.height = `${typefaceInput.scrollHeight}px`;
+    };
+
+    fontButtons.forEach((button) => {
+      if (!(button instanceof HTMLButtonElement)) {
+        return;
+      }
+      button.addEventListener("click", () => {
+        const font = button.dataset.typefaceFont;
+        if (font !== "eimma" && font !== "eumnae") {
+          return;
+        }
+        typefaceTester.dataset.typefaceFont = font;
+        typefaceStage.dataset.typefaceFont = font;
+        fontButtons.forEach((fontButton) => {
+          if (fontButton instanceof HTMLButtonElement) {
+            fontButton.setAttribute("aria-pressed", String(fontButton === button));
+          }
+        });
+        typefaceInput.focus();
+      });
+    });
+
+    typefaceInput.addEventListener("input", updatePreview);
+    typefaceInput.addEventListener("compositionend", updatePreview);
+    updatePreview();
   }
 }

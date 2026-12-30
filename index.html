@@ -9,20 +9,17 @@
     />
     <meta name="theme-color" content="#f5f6f2" />
     <title>다운투윈 — 스포츠 브랜드 디자인 스튜디오</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css?v=20261230-7" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=20261230-32" />
+    <link rel="stylesheet" href="assets/jinachin/accordion-gallery.css?v=20261230-3" />
     <script>
       if ((!location.hash || location.hash === "#top") && window.scrollY === 0
         && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("opening-active");
       }
     </script>
-    <script src="script.js?v=20261230-1" defer></script>
+    <script src="assets/jinachin/accordion-gallery.js?v=20261230-4" defer></script>
+    <script src="script.js?v=20261230-14" defer></script>
   </head>
   <body>
     <div class="opening-screen" aria-hidden="true"></div>
@@ -58,8 +55,7 @@
             <li><span>01</span><a href="#about">ABOUT</a></li>
             <li><span>02</span><a href="#services">WHAT WE DO</a></li>
             <li><span>03</span><a href="#recognition">RESEARCH</a></li>
-            <li><span>04</span><a href="#history">STUDIO TIMELINE</a></li>
-            <li><span>05</span><a href="#contact">CONTACT</a></li>
+            <li><span>04</span><a href="#history">STUDIO / CONTACT</a></li>
           </ol>
         </nav>
         <aside class="site-menu-meta" aria-label="연락처 및 소셜 링크">
@@ -112,9 +108,7 @@
       <section class="services" id="services">
         <div class="service-grid">
           <article class="service-card service-featured">
-            <div class="service-symbol symbol-crest" aria-hidden="true">
-              <span>DTW</span><i></i>
-            </div>
+            <img class="service-featured-image" src="assets/스포츠 특화 브랜딩.jpeg" alt="축구 선수가 슈팅하는 순간을 연속 동작으로 담은 흑백 이미지" decoding="async" />
             <h3>스포츠 특화 브랜딩</h3>
             <p>구단의 고유한 색과 이야기를 담아 시즌 전반에 일관된 시각 시스템을 만듭니다.</p>
             <ul>
@@ -154,57 +148,73 @@
             </div>
           </section>
           <article class="service-card service-type-design">
-            <button
-              class="service-symbol type-specimen"
-              type="button"
-              aria-label="Downtowin 타입 애니메이션 다시 재생"
-              data-tech-text="Downtowin"
-              data-font-weight="600"
-              data-font-size="150"
-              data-reveal="letter"
-              data-dash-length="4"
-              data-dash-gap="2"
-              data-specks="15"
-              data-intro="none"
-              data-intro-duration="2"
-              data-click-kick
-              data-guides="false"
-            >
-              <span class="type-specimen-word" aria-hidden="true"></span>
-              <span class="type-specimen-fallback" aria-hidden="true">Downtowin</span>
-            </button>
+            <iframe
+              class="service-type-design-video"
+              src="https://player.vimeo.com/video/1257561910?background=1&amp;autoplay=1&amp;muted=1&amp;loop=1&amp;controls=0&amp;playsinline=1&amp;autopause=0"
+              title="한지옴 인트로"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              referrerpolicy="strict-origin-when-cross-origin"
+              loading="lazy"
+              tabindex="-1"
+              aria-hidden="true"
+            ></iframe>
             <h3>타입페이스 디자인</h3>
-            <p>브랜드의 태도와 목소리를 담은 전용 서체와 타이포그래피, 레터링을 설계합니다.</p>
-            <ul>
-              <li>브랜드 전용 한글·영문 서체</li>
-              <li>매체별 타이포그래피 가이드</li>
-              <li>유니폼·캠페인 맞춤 레터링</li>
-            </ul>
-            <p class="service-note">2,350자 기준 전용 서체는 최소 6개월의 제작 기간이 필요합니다.</p>
-            <p class="service-note">서체 프로젝트: 읍내슈퍼체 · 우 명조체 · 한기체</p>
+            <section class="typeface-tester" data-typeface-tester data-typeface-font="eimma" aria-label="서체 입력 체험">
+              <div class="typeface-font-picker" role="group" aria-label="서체 선택">
+                <button type="button" data-typeface-font="eimma" aria-pressed="true">Eimma · 한지옴</button>
+                <button type="button" data-typeface-font="eumnae" aria-pressed="false">읍내슈퍼</button>
+              </div>
+              <div class="typeface-stage" data-typeface-stage data-typeface-font="eimma">
+                <div class="typeface-mirror" data-typeface-mirror aria-hidden="true"></div>
+                <textarea
+                  data-typeface-input
+                  aria-label="선택한 서체로 입력하기"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="글자를 입력해 보세요"
+                ></textarea>
+              </div>
+            </section>
           </article>
-          <article class="service-card">
-            <div class="service-symbol symbol-camera" aria-hidden="true">
-              <i></i><span></span>
+          <section class="project-dialog" aria-label="사진 및 영상 · Jinachin">
+            <div class="jinachin-gallery">
+              <p class="jinachin-accessible" id="jinachin-instructions">모바일에서는 위아래로, 데스크톱에서는 좌우로 드래그하거나 방향키로 사진을 넘길 수 있습니다. 펼친 사진을 선택하면 확대됩니다.</p>
+              <div class="jinachin-accordion">
+                <p class="jinachin-load-error" role="alert" hidden>갤러리를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p>
+              </div>
+              <div class="recognition-intro jinachin-intro">
+                <h2>사진 &amp; 영상</h2>
+                <div class="jinachin-intro-copy">
+                  <p>선수와 팬, 경기의 순간을 기록하고 브랜드의 이야기를 콘텐츠로 전합니다.</p>
+                  <ul>
+                    <li>선수 프로필·유니폼 화보 촬영</li>
+                    <li>경기 현장 및 팬 문화 기록</li>
+                    <li>선수 참여형 영상과 플랫폼별 편집</li>
+                  </ul>
+                </div>
+              </div>
             </div>
-            <h3>사진 &amp; 영상</h3>
-            <p>선수와 팬, 경기의 순간을 기록하고 브랜드의 이야기를 콘텐츠로 전합니다.</p>
-            <ul>
-              <li>선수 프로필·유니폼 화보 촬영</li>
-              <li>경기 현장 및 팬 문화 기록</li>
-              <li>선수 참여형 영상과 플랫폼별 편집</li>
-            </ul>
-          </article>
-          <section class="project-dialog" aria-label="사진 및 영상 프로젝트">
-            <div class="project-placeholder">
-              <h2>Jinachin</h2>
-              <p>이미지 준비 중</p>
-            </div>
+            <dialog class="jinachin-viewer" aria-label="Jinachin 사진 확대 보기">
+              <button class="jinachin-close" type="button">닫기</button>
+              <div class="jinachin-viewer-image">
+                <img alt="" draggable="false" hidden />
+                <p class="jinachin-error" role="alert" hidden>이미지를 불러올 수 없습니다.</p>
+              </div>
+              <p class="jinachin-status jinachin-accessible" role="status" aria-live="polite"></p>
+            </dialog>
           </section>
           <article class="service-card service-fashion">
-            <div class="service-symbol symbol-fashion" aria-hidden="true">
-              <span>FORM<br />FOLLOWS<br />FEELING</span>
+            <div class="service-fashion-slides" aria-hidden="true">
+              <img
+                class="service-fashion-slide is-active"
+                src="assets/패션 브랜딩/1.png"
+                alt=""
+                decoding="async"
+              />
+              <img class="service-fashion-slide" alt="" decoding="async" />
             </div>
+            <p class="service-fashion-slide-error" role="alert" hidden>패션 이미지를 불러올 수 없습니다.</p>
             <h3>패션 브랜딩</h3>
             <p>브랜드의 철학을 로고와 그래픽, 의류, 캠페인에 담아 일관된 경험으로 만듭니다.</p>
             <ul>
@@ -221,7 +231,7 @@
                   <button class="project-dasi-ring-control" type="button" aria-label="dasi, 로고를 돌려 관련 이미지 보기" aria-describedby="dasi-hint"></button>
                   <div class="project-dasi-wheel">
                     <img src="assets/dasi,/dasi-ring.png" alt="" width="680" height="680" />
-                    <button class="project-dasi-logo-link" type="button" aria-label="주황색 로고의 공식 링크 열기" aria-expanded="false" aria-controls="dasi-links"></button>
+                    <button class="project-dasi-logo-link" type="button" aria-label="파란색 로고의 공식 링크 열기" aria-expanded="false" aria-controls="dasi-links"></button>
                   </div>
                 </div>
               </div>
@@ -300,32 +310,30 @@
 
       <section class="history-section" id="history">
         <div class="section-shell history-inner">
-          <div class="section-heading">
-            <h2>현장에서 시작해,<br />함께 성장합니다.</h2>
-            <p>스포츠 현장과 디자인 실무에서 쌓은 경험을 바탕으로 구단과 같은 방향을 바라보며 함께 성장합니다.</p>
+          <div class="history-content">
+            <div class="section-heading">
+              <h2>현장에서 시작해,<br />함께 성장합니다.</h2>
+              <p>스포츠 현장과 디자인 실무에서 쌓은 경험을 바탕으로 구단과 같은 방향을 바라보며 함께 성장합니다.</p>
+            </div>
+            <div class="timeline">
+              <div class="timeline-row"><span>2025.06</span><p>비영리 프로젝트 ‘다운투윈’ 시작 · 기장군민축구단 디자인 개선</p></div>
+              <div class="timeline-row"><span>2025.07</span><p>창원FC 디자인 개선 프로젝트 진행</p></div>
+              <div class="timeline-row"><span>2025.10</span><p>다운투윈 사업자 전환</p></div>
+              <div class="timeline-row"><span>2025.12</span><p>창원FC 소셜 디자인 규정 제작</p></div>
+              <div class="timeline-row"><span>2026.01</span><p>창원FC 소셜 미디어 대행사 선정</p></div>
+              <div class="timeline-row"><span>2026.03</span><p>패션 브랜드 dasi, 브랜딩 프로젝트</p></div>
+            </div>
           </div>
-          <div class="timeline">
-            <div class="timeline-row"><span>2025.06</span><p>비영리 프로젝트 ‘다운투윈’ 시작 · 기장군민축구단 디자인 개선</p></div>
-            <div class="timeline-row"><span>2025.07</span><p>창원FC 디자인 개선 프로젝트 진행</p></div>
-            <div class="timeline-row"><span>2025.10</span><p>다운투윈 사업자 전환</p></div>
-            <div class="timeline-row"><span>2025.12</span><p>창원FC 소셜 디자인 규정 제작</p></div>
-            <div class="timeline-row"><span>2026.01</span><p>창원FC 소셜 미디어 대행사 선정</p></div>
-            <div class="timeline-row"><span>2026.03</span><p>패션 브랜드 dasi, 브랜딩 프로젝트</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="contact-section" id="contact" aria-label="연락처">
-        <div class="contact-panel">
-          <div class="contact-copy">
-            <span class="contact-kicker">DOWNTOWIN / CONTACT</span>
-            <h2 class="contact-heading">LET'S<br />CONNECT<span class="contact-accent">.</span></h2>
-          </div>
-          <div class="contact-details">
-            <p><span>EMAIL</span><a href="mailto:woo@downtowin.co.kr">woo@downtowin.co.kr</a></p>
-            <p><span>TEL</span><a href="tel:07080981013">070-8098-1013</a></p>
-            <p><span>INSTAGRAM</span><a href="https://www.instagram.com/down_to_win/" target="_blank" rel="noreferrer">@down_to_win</a></p>
-            <p><span>STUDIO</span><a href="https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%20%EC%A4%91%EA%B5%AC%20%EA%B2%BD%EC%83%81%EA%B0%90%EC%98%81%EA%B8%B8%2027-25" target="_blank" rel="noopener noreferrer" aria-label="대구 중구 경상감영길 27-25, 1층 2호 네이버 지도에서 보기">대구 중구 경상감영길 27-25, 1층 2호</a></p>
+          <div class="history-contact" id="contact" role="region" aria-labelledby="history-contact-title">
+            <h2 class="history-contact-title" id="history-contact-title">contact</h2>
+            <div class="contact-panel">
+              <div class="contact-details">
+                <p><span>EMAIL</span><a href="mailto:woo@downtowin.co.kr">woo@downtowin.co.kr</a></p>
+                <p><span>TEL</span><a href="tel:07080981013">070-8098-1013</a></p>
+                <p><span>INSTAGRAM</span><a href="https://www.instagram.com/down_to_win/" target="_blank" rel="noreferrer">@down_to_win</a></p>
+                <p><span>STUDIO</span><a href="https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%20%EC%A4%91%EA%B5%AC%20%EA%B2%BD%EC%83%81%EA%B0%90%EC%98%81%EA%B8%B8%2027-25" target="_blank" rel="noopener noreferrer" aria-label="대구 중구 경상감영길 27-25, 1층 2호 네이버 지도에서 보기">대구 중구 경상감영길 27-25, 1층 2호</a></p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
