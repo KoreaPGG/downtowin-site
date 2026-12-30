@@ -15,10 +15,17 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261230-6" />
-    <script src="script.js?v=20261230" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261230-7" />
+    <script>
+      if ((!location.hash || location.hash === "#top") && window.scrollY === 0
+        && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("opening-active");
+      }
+    </script>
+    <script src="script.js?v=20261230-1" defer></script>
   </head>
   <body>
+    <div class="opening-screen" aria-hidden="true"></div>
     <header class="site-header">
       <a class="site-header-brand" href="#top" aria-label="다운투윈 홈">
         <img src="assets/downtowin%20logo.png" alt="" width="124" height="38" />
@@ -207,6 +214,29 @@
             </ul>
           </article>
           <section class="project-dialog" aria-label="패션 브랜드 프로젝트">
+            <div class="project-dasi">
+              <div class="project-dasi-art">
+                <img class="project-dasi-image" src="assets/dasi,/dasi-background.png" alt="dasi, 브랜드의 원형 로고 패턴" width="1080" height="1350" />
+                <div class="project-dasi-ring">
+                  <button class="project-dasi-ring-control" type="button" aria-label="dasi, 로고를 돌려 관련 이미지 보기" aria-describedby="dasi-hint"></button>
+                  <div class="project-dasi-wheel">
+                    <img src="assets/dasi,/dasi-ring.png" alt="" width="680" height="680" />
+                    <button class="project-dasi-logo-link" type="button" aria-label="주황색 로고의 공식 링크 열기" aria-expanded="false" aria-controls="dasi-links"></button>
+                  </div>
+                </div>
+              </div>
+              <p class="project-dasi-hint" id="dasi-hint">로고를 빠르게 돌려 프로젝트 보기</p>
+              <div class="project-dasi-slides" role="region" aria-label="dasi, 프로젝트 이미지" tabindex="-1" hidden>
+                <img class="project-dasi-slide" alt="" />
+                <img class="project-dasi-slide" alt="" />
+                <p class="project-dasi-slide-status" role="status" aria-live="polite"></p>
+                <p class="project-dasi-slide-error" role="alert" hidden>이미지를 불러올 수 없습니다.</p>
+              </div>
+              <nav class="project-dasi-links" id="dasi-links" aria-label="dasi, 공식 링크" hidden>
+                <a href="https://www.dasi.studio/42" target="_blank" rel="noopener noreferrer">공식 스튜디오</a>
+                <a href="https://www.musinsa.com/brand/dasi?gf=A" target="_blank" rel="noopener noreferrer">무신사 공식몰</a>
+              </nav>
+            </div>
             <div class="project-ovle" hidden>
               <iframe
                 data-src="https://player.vimeo.com/video/1201914005?title=0&amp;byline=0&amp;portrait=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;background=1&amp;autoplay=1&amp;muted=1&amp;loop=1&amp;controls=0&amp;playsinline=1"
@@ -222,7 +252,7 @@
                 <p>패션 브랜드 · 론칭 준비 중</p>
               </div>
             </div>
-            <div class="project-placeholder" role="status" aria-live="polite">
+            <div class="project-placeholder" role="status" aria-live="polite" hidden>
               <h2 class="project-placeholder-title">dasi,</h2>
               <p>이미지 준비 중</p>
             </div>

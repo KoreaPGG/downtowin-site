@@ -22,6 +22,30 @@ if (siteBrand instanceof HTMLElement) {
 
 const heroLogoPlus = document.querySelector(".hero-logo-plus");
 if (heroLogoPlus instanceof HTMLButtonElement) {
+  const openingScreen = document.querySelector(".opening-screen");
+  if (openingScreen instanceof HTMLElement && document.documentElement.classList.contains("opening-active")) {
+    const positionOpening = () => {
+      const bounds = heroLogoPlus.getBoundingClientRect();
+      openingScreen.style.setProperty("--opening-x", `${bounds.left + bounds.width / 2}px`);
+      openingScreen.style.setProperty("--opening-y", `${bounds.top + bounds.height / 2}px`);
+      openingScreen.style.setProperty("--opening-width", `${bounds.width}px`);
+      openingScreen.style.setProperty("--opening-height", `${bounds.height}px`);
+    };
+    const dismissOpening = () => {
+      document.documentElement.classList.remove("opening-active");
+      window.removeEventListener("resize", positionOpening);
+      window.removeEventListener("scroll", dismissOpening);
+      document.removeEventListener("focusin", dismissOpening);
+      prefersReducedMotion.removeEventListener("change", dismissOpening);
+    };
+    positionOpening();
+    window.addEventListener("resize", positionOpening, { passive: true });
+    window.addEventListener("scroll", dismissOpening, { passive: true, once: true });
+    document.addEventListener("focusin", dismissOpening, { once: true });
+    prefersReducedMotion.addEventListener("change", dismissOpening, { once: true });
+    openingScreen.addEventListener("animationend", dismissOpening, { once: true });
+    if (window.scrollY !== 0) dismissOpening();
+  }
   heroLogoPlus.addEventListener("click", () => {
     if (prefersReducedMotion.matches) return;
     heroLogoPlus.getAnimations().forEach((animation) => animation.cancel());
@@ -699,10 +723,316 @@ if (projectGallery instanceof HTMLElement) {
   showGalleryImage(0);
 }
 
+const dasiProject = document.querySelector(".project-dasi");
+const dasiRing = dasiProject?.querySelector(".project-dasi-ring");
+const dasiRingControl = dasiRing?.querySelector(".project-dasi-ring-control");
+const dasiWheel = dasiRing?.querySelector(".project-dasi-wheel");
+const dasiLogoLink = dasiRing?.querySelector(".project-dasi-logo-link");
+const dasiLinks = dasiProject?.querySelector(".project-dasi-links");
+const dasiSlides = dasiProject?.querySelector(".project-dasi-slides");
+const dasiSlideImages = dasiSlides?.querySelectorAll(".project-dasi-slide");
+const dasiSlideStatus = dasiSlides?.querySelector(".project-dasi-slide-status");
+const dasiSlideError = dasiSlides?.querySelector(".project-dasi-slide-error");
+if (dasiProject instanceof HTMLElement && dasiRing instanceof HTMLElement
+  && dasiRingControl instanceof HTMLButtonElement && dasiWheel instanceof HTMLElement
+  && dasiLogoLink instanceof HTMLButtonElement && dasiLinks instanceof HTMLElement
+  && dasiSlides instanceof HTMLElement
+  && dasiSlideImages?.length === 2 && dasiSlideStatus instanceof HTMLElement
+  && dasiSlideError instanceof HTMLElement) {
+  const images = [
+    ["dasi-02.webp", "로고타입"],
+    ["dasi-03.webp", "컬러 시스템"],
+    ["dasi-symbol.webp", "심볼"],
+    ["dasi-message.webp", "브랜드 메시지"],
+    ["dasi-mobile.webp", "모바일 로고"],
+    ["dasi-identity.webp", "로고와 심볼"],
+    ["dasi-image-008.webp", "브랜드 이미지"],
+  ];
+  let angle = 0;
+  let pointer = null;
+  let sequence = 0;
+  let sequenceActive = false;
+  let slideTimer = null;
+  let fadeTimer = null;
+  let idleMotion = null;
+  let launchMotion = null;
+  let suppressClick = false;
+
+  const stopRotation = () => {
+    const transform = getComputedStyle(dasiWheel).transform;
+    if (transform !== "none") {
+      const matrix = new DOMMatrixReadOnly(transform);
+      angle = Math.atan2(matrix.b, matrix.a);
+    }
+    dasiWheel.getAnimations().forEach((animation) => animation.cancel());
+    idleMotion = null;
+    dasiWheel.style.animation = "none";
+    dasiWheel.style.transform = `rotate(${angle}rad)`;
+  };
+  const startRotation = () => {
+    if (idleMotion) idleMotion.cancel();
+    dasiWheel.style.transform = `rotate(${angle}rad)`;
+    if (prefersReducedMotion.matches) return;
+    idleMotion = dasiWheel.animate(
+      [{ transform: `rotate(${angle}rad)` }, { transform: `rotate(${angle + 2 * Math.PI}rad)` }],
+      { duration: 24000, iterations: Infinity },
+    );
+  };
+  const positionLinks = () => {
+    const projectBounds = dasiProject.getBoundingClientRect();
+    const logoBounds = dasiLogoLink.getBoundingClientRect();
+    const menuBounds = dasiLinks.getBoundingClientRect();
+    const padding = 8;
+    const left = logoBounds.left + logoBounds.width / 2 - projectBounds.left - menuBounds.width / 2;
+    const above = logoBounds.top - projectBounds.top - menuBounds.height - padding;
+    const top = above >= padding ? above : logoBounds.bottom - projectBounds.top + padding;
+    dasiLinks.style.left = `${Math.max(padding, Math.min(left, projectBounds.width - menuBounds.width - padding))}px`;
+    dasiLinks.style.top = `${Math.max(padding, Math.min(top, projectBounds.height - menuBounds.height - padding))}px`;
+  };
+  const setLinksOpen = (open, restoreFocus = false) => {
+    dasiLinks.hidden = !open;
+    dasiLogoLink.setAttribute("aria-expanded", String(open));
+    if (open) {
+      positionLinks();
+      dasiLinks.querySelector("a")?.focus({ preventScroll: true });
+    } else if (restoreFocus && !dasiProject.hidden) {
+      dasiLogoLink.focus({ preventScroll: true });
+    }
+  };
+  const stopSlides = (restoreFocus = false, fade = true) => {
+    sequence += 1;
+    sequenceActive = false;
+    clearTimeout(slideTimer);
+    clearTimeout(fadeTimer);
+    if (launchMotion) launchMotion.cancel();
+    launchMotion = null;
+    dasiSlides.classList.remove("is-visible");
+    const hide = () => {
+      dasiSlides.hidden = true;
+      dasiSlideError.hidden = true;
+      dasiSlideImages.forEach((image) => {
+        image.classList.remove("is-visible");
+        image.alt = "";
+      });
+      dasiRingControl.disabled = false;
+      dasiLogoLink.disabled = false;
+      if (restoreFocus && !dasiProject.hidden) dasiRingControl.focus();
+    };
+    if (fade && !prefersReducedMotion.matches && !dasiSlides.hidden) {
+      slideTimer = setTimeout(hide, 900);
+    } else {
+      hide();
+    }
+  };
+  const showSlide = (index, currentSequence, focusSlides, delay = 0) => {
+    if (currentSequence !== sequence || dasiProject.hidden) return;
+    if (index >= images.length) {
+      stopSlides(dasiSlides.contains(document.activeElement));
+      return;
+    }
+    const [file, label] = images[index];
+    const image = new Image();
+    const started = performance.now();
+    image.onload = () => {
+      if (currentSequence !== sequence || dasiProject.hidden) return;
+      slideTimer = setTimeout(() => {
+        if (currentSequence !== sequence || dasiProject.hidden) return;
+        const slide = dasiSlideImages[index % 2];
+        const previous = dasiSlideImages[(index + 1) % 2];
+        slide.src = image.src;
+        slide.alt = `dasi, ${label}`;
+        previous.alt = "";
+        dasiSlideStatus.textContent = `${label} · ${index + 1} / ${images.length}`;
+        slide.style.zIndex = "2";
+        previous.style.zIndex = "1";
+        if (index === 0) {
+          slide.classList.add("is-visible");
+          previous.classList.remove("is-visible");
+          dasiSlides.hidden = false;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (currentSequence !== sequence) return;
+            dasiSlides.classList.add("is-visible");
+            if (focusSlides) dasiSlides.focus({ preventScroll: true });
+          }));
+        } else {
+          requestAnimationFrame(() => {
+            if (currentSequence !== sequence) return;
+            slide.classList.add("is-visible");
+            fadeTimer = setTimeout(() => previous.classList.remove("is-visible"), 900);
+          });
+        }
+        slideTimer = setTimeout(() => showSlide(index + 1, currentSequence, false), 4800);
+      }, Math.max(0, delay - (performance.now() - started)));
+    };
+    image.onerror = () => {
+      if (currentSequence !== sequence) return;
+      console.error("dasi, 프로젝트 이미지를 불러올 수 없습니다:", image.src);
+      dasiSlideStatus.textContent = "이미지를 불러올 수 없습니다.";
+      dasiSlideError.hidden = false;
+      dasiSlides.hidden = false;
+      dasiSlides.classList.add("is-visible");
+      if (focusSlides) {
+        requestAnimationFrame(() => {
+          if (currentSequence === sequence) dasiSlides.focus({ preventScroll: true });
+        });
+      }
+    };
+    image.src = `assets/dasi,/${file}`;
+  };
+  const startSlides = (focusSlides = false, direction = 1) => {
+    if (sequenceActive || dasiProject.hidden) return;
+    clearTimeout(slideTimer);
+    sequenceActive = true;
+    setLinksOpen(false);
+    dasiRingControl.disabled = true;
+    dasiLogoLink.disabled = true;
+    const duration = prefersReducedMotion.matches ? 0 : 1650;
+    if (duration) {
+      stopRotation();
+      const target = angle + direction * 6 * Math.PI;
+      idleMotion = dasiWheel.animate(
+        [{ transform: `rotate(${angle}rad)` }, { transform: `rotate(${target}rad)` }],
+        { duration, easing: "linear", fill: "forwards" },
+      );
+      idleMotion.onfinish = () => {
+        angle = target;
+        dasiWheel.style.transform = `rotate(${angle}rad)`;
+        idleMotion.cancel();
+        idleMotion = null;
+        startRotation();
+      };
+      launchMotion = dasiRing.animate(
+        [
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0 },
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0.68, easing: "cubic-bezier(0.55, 0, 0.9, 0.5)" },
+          { transform: "translate(-50%, -50%) scale(5)", opacity: 0, offset: 1 },
+        ],
+        { duration, fill: "forwards" },
+      );
+    } else {
+      startRotation();
+    }
+    showSlide(0, ++sequence, focusSlides, Math.max(0, duration - 300));
+  };
+  const pointerAngle = (event) => {
+    const bounds = dasiRing.getBoundingClientRect();
+    return Math.atan2(event.clientY - bounds.top - bounds.height / 2, event.clientX - bounds.left - bounds.width / 2);
+  };
+  const recordPointer = (time) => {
+    pointer.samples.push({ angle: pointer.total, time });
+    pointer.samples = pointer.samples.filter((sample) => time - sample.time <= 140);
+  };
+  dasiRing.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement)) return;
+    stopRotation();
+    suppressClick = false;
+    pointer = {
+      id: event.pointerId, target, x: event.clientX, y: event.clientY,
+      lastAngle: pointerAngle(event), total: 0, moved: false,
+      samples: [{ angle: 0, time: event.timeStamp }],
+    };
+    target.setPointerCapture(event.pointerId);
+  });
+  dasiRing.addEventListener("pointermove", (event) => {
+    if (!pointer || event.pointerId !== pointer.id) return;
+    const currentAngle = pointerAngle(event);
+    const difference = currentAngle - pointer.lastAngle;
+    const delta = Math.atan2(Math.sin(difference), Math.cos(difference));
+    pointer.lastAngle = currentAngle;
+    pointer.total += delta;
+    pointer.moved ||= Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) >= 8;
+    angle += delta;
+    dasiWheel.style.transform = `rotate(${angle}rad)`;
+    recordPointer(event.timeStamp);
+  });
+  const finishPointer = (event, cancelled) => {
+    if (!pointer || event.pointerId !== pointer.id) return;
+    recordPointer(event.timeStamp);
+    const first = pointer.samples[0];
+    const last = pointer.samples[pointer.samples.length - 1];
+    const elapsed = last.time - first.time;
+    const velocity = elapsed > 0 ? (last.angle - first.angle) / elapsed : 0;
+    const fast = !cancelled && Math.abs(pointer.total) >= 0.35 && Math.abs(velocity) >= 0.004;
+    suppressClick = pointer.moved || cancelled;
+    pointer = null;
+    if (fast) {
+      startSlides(false, Math.sign(velocity));
+    } else {
+      startRotation();
+    }
+  };
+  dasiRing.addEventListener("pointerup", (event) => finishPointer(event, false));
+  dasiRing.addEventListener("pointercancel", (event) => finishPointer(event, true));
+  dasiRingControl.addEventListener("click", (event) => {
+    if (event.detail === 0) startSlides(true);
+  });
+  dasiLogoLink.addEventListener("click", (event) => {
+    if (event.detail !== 0 && suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (dasiLinks.hidden) {
+      stopRotation();
+      setLinksOpen(true);
+    } else {
+      setLinksOpen(false, true);
+      startRotation();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!dasiLinks.hidden && event.target instanceof Node
+      && !dasiLinks.contains(event.target) && !dasiLogoLink.contains(event.target)) {
+      setLinksOpen(false);
+      if (!pointer) startRotation();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !dasiLinks.hidden) {
+      event.preventDefault();
+      setLinksOpen(false, true);
+      startRotation();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (!dasiLinks.hidden) positionLinks();
+  });
+  dasiSlides.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      stopSlides(true);
+    }
+  });
+  dasiProject.closest(".project-dialog")?.addEventListener("projectselectionchange", () => {
+    if (dasiProject.hidden) {
+      if (pointer && pointer.target.hasPointerCapture(pointer.id)) pointer.target.releasePointerCapture(pointer.id);
+      pointer = null;
+      setLinksOpen(false);
+      stopSlides(false, false);
+      stopRotation();
+    } else if (sequenceActive) {
+      stopSlides(dasiSlides.contains(document.activeElement));
+    } else if (!pointer) {
+      setLinksOpen(false);
+      startRotation();
+    }
+  });
+  prefersReducedMotion.addEventListener("change", () => {
+    stopRotation();
+    if (prefersReducedMotion.matches && launchMotion) {
+      launchMotion.cancel();
+      launchMotion = null;
+    }
+    if (!pointer && dasiLinks.hidden && !dasiProject.hidden) startRotation();
+  });
+}
+
 document.querySelectorAll(".project-dialog").forEach((projectSection) => {
   const projectSelector = projectSection?.querySelector(".project-selector");
   const projectLensSurface = projectSelector?.querySelector(".project-selector-lens-surface");
   const sectionGallery = projectSection?.querySelector(".project-gallery");
+  const projectDasi = projectSection?.querySelector(".project-dasi");
   const projectOvle = projectSection?.querySelector(".project-ovle");
   const ovleVideo = projectOvle?.querySelector("iframe");
   const projectPlaceholder = projectSection?.querySelector(".project-placeholder");
@@ -749,14 +1079,17 @@ document.querySelectorAll(".project-dialog").forEach((projectSection) => {
       });
       button.addEventListener("click", () => {
         const hasGallery = button.dataset.project === "changwon" || button.dataset.project === "gijang";
+        const hasDasi = button.dataset.project === "dasi";
         const hasVideo = button.dataset.project === "ovle";
         if (sectionGallery instanceof HTMLElement) {
           sectionGallery.hidden = !hasGallery;
           if (hasGallery) sectionGallery.dispatchEvent(new CustomEvent("projectchange", { detail: button.dataset.project }));
         }
+        if (projectDasi instanceof HTMLElement) projectDasi.hidden = !hasDasi;
         if (projectOvle instanceof HTMLElement) projectOvle.hidden = !hasVideo;
-        projectPlaceholder.hidden = hasGallery || hasVideo;
-        projectPlaceholderTitle.textContent = hasGallery || hasVideo ? "" : button.dataset.projectName;
+        projectPlaceholder.hidden = hasGallery || hasDasi || hasVideo;
+        projectPlaceholderTitle.textContent = hasGallery || hasDasi || hasVideo ? "" : button.dataset.projectName;
+        projectSection.dispatchEvent(new Event("projectselectionchange", { bubbles: true }));
         updateOvleVideo();
         projectButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
         projectSelector.style.setProperty("--active-project", String(index));
@@ -782,12 +1115,14 @@ if (siteHeader instanceof HTMLElement) {
     const headerCenter = siteHeader.getBoundingClientRect().height / 2;
     const overDarkSection = darkSections.some((section) => {
       const bounds = section.getBoundingClientRect();
-      return bounds.top <= headerCenter && bounds.bottom > headerCenter;
+      return bounds.top <= headerCenter && bounds.bottom > headerCenter
+        && !section.querySelector(".project-dasi:not([hidden])");
     });
     siteHeader.classList.toggle("is-over-dark-work", overDarkSection);
   };
   window.addEventListener("scroll", updateHeaderContrast, { passive: true });
   window.addEventListener("resize", updateHeaderContrast, { passive: true });
+  document.addEventListener("projectselectionchange", updateHeaderContrast);
   updateHeaderContrast();
 }
 
