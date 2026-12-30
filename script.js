@@ -9,6 +9,29 @@ const siteBrand = siteHeader?.querySelector(".site-header-brand");
 const mainContent = document.querySelector("main");
 const siteFooter = document.querySelector(".site-footer");
 
+if (siteBrand instanceof HTMLElement) {
+  const updateHeaderBrandVisibility = () => {
+    const opacity = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.25)));
+    siteBrand.style.setProperty("--header-brand-opacity", String(opacity));
+    siteBrand.classList.toggle("is-hero-hidden", opacity === 0);
+  };
+  window.addEventListener("scroll", updateHeaderBrandVisibility, { passive: true });
+  window.addEventListener("resize", updateHeaderBrandVisibility, { passive: true });
+  updateHeaderBrandVisibility();
+}
+
+const heroLogoPlus = document.querySelector(".hero-logo-plus");
+if (heroLogoPlus instanceof HTMLButtonElement) {
+  heroLogoPlus.addEventListener("click", () => {
+    if (prefersReducedMotion.matches) return;
+    heroLogoPlus.getAnimations().forEach((animation) => animation.cancel());
+    heroLogoPlus.animate(
+      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      { duration: 900, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  });
+}
+
 if (siteHeader && menuToggle instanceof HTMLButtonElement && siteMenu instanceof HTMLElement) {
   const menuWheel = siteMenu.querySelector("[data-option-wheel]");
   const menuWheelAnchors = menuWheel instanceof HTMLOListElement

@@ -8,6 +8,13 @@
   src: url("fonts/jost-v20-latin-regular.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "NoonnuBasicGothic";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noon-2410@1.0/NoonnuBasicGothicRegular.woff2") format("woff2");
+  font-weight: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --site-header-height: 82px;
@@ -17,7 +24,7 @@
   --forest: #173a29;
   --paper: #f5f6f2;
   --line: #e2e7e0;
-  --font-body: "Jost", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-body: "Jost", "NoonnuBasicGothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-display: var(--font-body);
 }
 
@@ -73,15 +80,25 @@ main > section[id] {
   justify-content: space-between;
   padding: 0 clamp(22px, 5vw, 76px);
   pointer-events: none;
-  border-bottom: 1px solid rgba(23, 28, 24, 0.08);
   background: transparent;
-  transition: color 240ms ease, border-color 240ms ease;
+  transition: color 240ms ease;
 }
 
 .site-header-brand {
   display: inline-flex;
   align-items: center;
   color: var(--ink);
+  opacity: var(--header-brand-opacity, 1);
+  pointer-events: auto;
+}
+
+.site-header-brand.is-hero-hidden {
+  pointer-events: none;
+}
+
+.site-header-brand:focus-visible,
+.site-header.is-menu-open .site-header-brand {
+  opacity: 1;
   pointer-events: auto;
 }
 
@@ -135,7 +152,6 @@ main > section[id] {
 
 .site-header.is-menu-open,
 .site-header.is-menu-open.is-over-dark-work {
-  border-color: rgba(4, 4, 4, 0.3);
   color: #040404;
   background: transparent;
 }
@@ -669,12 +685,39 @@ button {
   line-height: 0;
 }
 
+.hero-logo {
+  position: relative;
+}
+
 .hero-wordmark img {
   display: block;
   width: min(78vw, 1120px);
   max-width: 100%;
   max-height: 56vh;
   height: auto;
+}
+
+.hero-logo-plus {
+  position: absolute;
+  top: 0;
+  left: 28.709677%;
+  width: 31.048387%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-logo-plus img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-logo-plus:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 .button {
@@ -3062,7 +3105,6 @@ main > section,
 }
 
 .site-header.is-over-dark-work {
-  border-color: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
 
@@ -3798,7 +3840,7 @@ main > section,
   font-size: clamp(10px, 0.8vw, 12px);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .contact-panel {
     grid-template-columns: 1fr;
     gap: clamp(28px, 5vh, 48px);
@@ -3814,7 +3856,7 @@ main > section,
   }
 }
 
-@media (max-width: 760px) and (max-height: 650px) {
+@media (max-width: 900px) and (max-height: 650px) {
   .contact-panel {
     gap: 20px;
     padding: calc(var(--site-header-height) + 12px) 24px 24px;
@@ -3822,5 +3864,87 @@ main > section,
 
   .contact-details > p {
     padding: 12px 0;
+  }
+}
+
+.intro-inner > div > p {
+  max-width: 62ch;
+  margin-top: clamp(18px, 2.4vh, 24px);
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.85;
+}
+
+.intro-inner > div > p + p {
+  margin-top: 12px;
+}
+
+.service-card > p:not(.service-note),
+.service-card ul {
+  font-size: clamp(14px, 1.15vw, 17px);
+  word-break: keep-all;
+}
+
+.service-note {
+  font-size: clamp(12px, 0.9vw, 14px);
+  word-break: keep-all;
+}
+
+.recognition-intro > p:last-child,
+.history-inner .section-heading > p:last-child {
+  max-width: 48ch;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.8;
+  word-break: keep-all;
+}
+
+.award-year,
+.award-item p,
+.timeline-row > span {
+  font-size: clamp(11px, 0.85vw, 13px);
+}
+
+.award-item h3 {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.award-item div > span,
+.timeline-row > p {
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.footer-main > p,
+.footer-bottom {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.footer-email {
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .intro-band,
+  .history-section,
+  .recognition {
+    padding-top: calc(var(--site-header-height) + 32px);
+    padding-bottom: 48px;
+  }
+
+  .recognition,
+  .history-inner {
+    gap: 28px;
+  }
+
+  .award-item {
+    padding: 14px 0;
+  }
+
+  .timeline-row {
+    min-height: 48px;
+    padding: 8px 0;
   }
 }
