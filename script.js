@@ -1237,7 +1237,7 @@ if (fashionServiceCard instanceof HTMLElement) {
           console.error("패션 브랜딩 서비스 이미지를 불러올 수 없습니다:", nextImage.src);
           slideError.hidden = false;
         };
-        nextImage.src = `assets/패션 브랜딩/${slideFiles[nextIndex]}`;
+        nextImage.src = `assets/패션 브랜딩/${slideFiles[nextIndex]}`;
       }, slideDuration);
     };
     slideImages[0].addEventListener("error", () => {
