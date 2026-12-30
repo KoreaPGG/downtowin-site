@@ -9,15 +9,24 @@ const siteBrand = siteHeader?.querySelector(".site-header-brand");
 const mainContent = document.querySelector("main");
 const siteFooter = document.querySelector(".site-footer");
 
-if (siteBrand instanceof HTMLElement) {
+if (siteHeader instanceof HTMLElement && siteBrand instanceof HTMLElement) {
   const updateHeaderBrandVisibility = () => {
     const opacity = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.25)));
-    siteBrand.style.setProperty("--header-brand-opacity", String(opacity));
+    siteHeader.style.setProperty("--header-brand-opacity", String(opacity));
     siteBrand.classList.toggle("is-hero-hidden", opacity === 0);
   };
   window.addEventListener("scroll", updateHeaderBrandVisibility, { passive: true });
   window.addEventListener("resize", updateHeaderBrandVisibility, { passive: true });
   updateHeaderBrandVisibility();
+}
+
+if (siteHeader instanceof HTMLElement) {
+  const updateHeaderScrollState = () => {
+    siteHeader.classList.toggle("is-at-top", window.scrollY <= 0);
+  };
+  window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
+  window.addEventListener("resize", updateHeaderScrollState, { passive: true });
+  updateHeaderScrollState();
 }
 
 const heroLogoPlus = document.querySelector(".hero-logo-plus");
@@ -399,6 +408,41 @@ if (projectGallery instanceof HTMLElement) {
   let galleryPointer = null;
   let galleryDragged = false;
   let backdropMotion = null;
+  const galleryAutoplayInterval = 5000;
+  let galleryAutoplayTimer = 0;
+  let galleryAutoplayVisible = !("IntersectionObserver" in window);
+  let galleryAutoplayHovered = false;
+  let galleryAutoplayFocused = false;
+  let galleryAutoplaying = false;
+  let galleryAutoplayPausedUntil = 0;
+
+  const stopGalleryAutoplay = () => {
+    window.clearTimeout(galleryAutoplayTimer);
+    galleryAutoplayTimer = 0;
+  };
+
+  const scheduleGalleryAutoplay = () => {
+    stopGalleryAutoplay();
+    if (
+      !galleryAutoplayVisible
+      || galleryAutoplayHovered
+      || galleryAutoplayFocused
+      || document.hidden
+      || prefersReducedMotion.matches
+      || galleryMotion
+      || galleryPending !== 0
+    ) {
+      return;
+    }
+
+    const delay = Math.max(galleryAutoplayInterval, galleryAutoplayPausedUntil - performance.now());
+    galleryAutoplayTimer = window.setTimeout(() => {
+      galleryAutoplayTimer = 0;
+      galleryAutoplaying = true;
+      moveGallery(1);
+      galleryAutoplaying = false;
+    }, delay);
+  };
 
   const positionGalleryCard = (offset, scale, drag = 0) => `translate(-50%, -50%) translateX(calc(var(--gallery-step) * ${offset} + ${drag}px)) scale(${scale})`;
 
@@ -491,6 +535,9 @@ if (projectGallery instanceof HTMLElement) {
       galleryPending -= direction;
       showGalleryImage((galleryIndex + direction + galleryImages.length) % galleryImages.length, direction);
     }
+    if (!galleryMotion && galleryPending === 0) {
+      scheduleGalleryAutoplay();
+    }
   };
 
   const coastGallery = (direction, drag, count, step, preloads) => {
@@ -553,6 +600,9 @@ if (projectGallery instanceof HTMLElement) {
   };
 
   const moveGallery = (direction, drag = 0, count = 1, step = 0, preloads = new Map()) => {
+    if (!galleryAutoplaying) {
+      galleryAutoplayPausedUntil = performance.now() + galleryAutoplayInterval;
+    }
     if (galleryPointer?.dragging && galleryStage instanceof HTMLElement) {
       if (galleryStage.hasPointerCapture(galleryPointer.id)) {
         galleryStage.releasePointerCapture(galleryPointer.id);
@@ -698,6 +748,44 @@ if (projectGallery instanceof HTMLElement) {
       moveGallery(event.key === "ArrowLeft" ? -1 : 1);
     }
   });
+  galleryStage?.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") {
+      galleryAutoplayHovered = true;
+      stopGalleryAutoplay();
+    }
+  });
+  galleryStage?.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") {
+      galleryAutoplayHovered = false;
+      scheduleGalleryAutoplay();
+    }
+  });
+  projectGallery.addEventListener("focusin", () => {
+    const activeElement = document.activeElement;
+    galleryAutoplayFocused = activeElement instanceof HTMLElement
+      && activeElement.matches(":focus-visible");
+    if (galleryAutoplayFocused) {
+      stopGalleryAutoplay();
+    }
+  });
+  projectGallery.addEventListener("focusout", () => {
+    const activeElement = document.activeElement;
+    galleryAutoplayFocused = projectGallery.contains(activeElement)
+      && activeElement instanceof HTMLElement
+      && activeElement.matches(":focus-visible");
+    if (!galleryAutoplayFocused) {
+      scheduleGalleryAutoplay();
+    }
+  });
+  document.addEventListener("visibilitychange", scheduleGalleryAutoplay);
+  prefersReducedMotion.addEventListener("change", scheduleGalleryAutoplay);
+  if ("IntersectionObserver" in window) {
+    const galleryVisibilityObserver = new IntersectionObserver((entries) => {
+      galleryAutoplayVisible = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.1);
+      scheduleGalleryAutoplay();
+    }, { threshold: 0.1 });
+    galleryVisibilityObserver.observe(projectGallery);
+  }
   projectGallery.addEventListener("projectchange", (event) => {
     const project = event.detail;
     if (!Object.hasOwn(projectImages, project) || project === galleryProject) return;
@@ -719,8 +807,11 @@ if (projectGallery instanceof HTMLElement) {
     const projectName = project === "gijang" ? "기장군민축구단" : "창원FC";
     projectGallery.setAttribute("aria-label", `${projectName} 이미지 슬라이드. 좌우로 밀거나 양옆 이미지를 선택해 이동할 수 있습니다.`);
     showGalleryImage(0);
+    galleryAutoplayPausedUntil = performance.now() + galleryAutoplayInterval;
+    scheduleGalleryAutoplay();
   });
   showGalleryImage(0);
+  scheduleGalleryAutoplay();
 }
 
 
@@ -1255,7 +1346,7 @@ if (fashionServiceCard instanceof HTMLElement) {
 }
 
 if (siteHeader instanceof HTMLElement) {
-  const darkSections = [...document.querySelectorAll(".project-dialog, .history-section, .contact-section")];
+  const darkSections = [...document.querySelectorAll(".project-dialog, .contact-section")];
   const updateHeaderContrast = () => {
     const headerCenter = siteHeader.getBoundingClientRect().height / 2;
     const overDarkSection = darkSections.some((section) => {
@@ -1863,27 +1954,16 @@ for (const specimen of typeSpecimens) {
 const typefaceTester = document.querySelector("[data-typeface-tester]");
 if (typefaceTester instanceof HTMLElement) {
   const typefaceInput = typefaceTester.querySelector("[data-typeface-input]");
-  const typefaceMirror = typefaceTester.querySelector("[data-typeface-mirror]");
   const typefaceStage = typefaceTester.querySelector("[data-typeface-stage]");
   const fontButtons = [...typefaceTester.querySelectorAll(".typeface-font-picker button[data-typeface-font]")];
 
   if (!(typefaceInput instanceof HTMLTextAreaElement)
-    || !(typefaceMirror instanceof HTMLElement)
     || !(typefaceStage instanceof HTMLElement)
     || fontButtons.length !== 2
     || fontButtons.some((button) => !(button instanceof HTMLButtonElement))) {
-    console.error("서체 선택과 입력 미리보기에 필요한 요소를 찾을 수 없습니다.");
+    console.error("서체 선택과 입력에 필요한 요소를 찾을 수 없습니다.");
   } else {
-    const updatePreview = () => {
-      typefaceMirror.textContent = typefaceInput.value;
-      typefaceInput.style.height = "auto";
-      typefaceInput.style.height = `${typefaceInput.scrollHeight}px`;
-    };
-
     fontButtons.forEach((button) => {
-      if (!(button instanceof HTMLButtonElement)) {
-        return;
-      }
       button.addEventListener("click", () => {
         const font = button.dataset.typefaceFont;
         if (font !== "eimma" && font !== "eumnae") {
@@ -1899,9 +1979,5 @@ if (typefaceTester instanceof HTMLElement) {
         typefaceInput.focus();
       });
     });
-
-    typefaceInput.addEventListener("input", updatePreview);
-    typefaceInput.addEventListener("compositionend", updatePreview);
-    updatePreview();
   }
 }

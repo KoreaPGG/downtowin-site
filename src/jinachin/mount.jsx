@@ -14,7 +14,7 @@ function JinachinAccordion({ photos, onSelect }) {
     const index = (start + offset) % photos.length;
     return {
       ...photos[index],
-      image: `assets/jinachin/thumb/${photos[index].file}`,
+      image: `assets/jinachin/thumb/${photos[index].file}?v=20261230-2`,
       label: "Jinachin",
       alt: photos[index].label,
       index,
